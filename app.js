@@ -248,33 +248,17 @@ requestAnimationFrame(raf);
 gsap.registerPlugin(ScrollTrigger);
 
 // ============================================================================
-// 3. PRECISION DIAMOND CROSSHAIR CURSOR
+// 3. STANDALONE MONOCHROME CRYSTAL-SWORD CURSOR (no circle/dot)
 // ============================================================================
 const dot = document.getElementById('cursor-dot');
-const ring = document.getElementById('cursor-ring');
-let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-let rx = mx, ry = my;
 window.addEventListener('mousemove', (e) => {
-  mx = e.clientX; my = e.clientY;
-  if (dot) { dot.style.left = mx + 'px'; dot.style.top = my + 'px'; }
+  if (dot) { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; }
 });
-(function loopCursor() {
-  rx += (mx - rx) * 0.22;
-  ry += (my - ry) * 0.22;
-  if (ring) { ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; }
-  requestAnimationFrame(loopCursor);
-})();
 
 function bindCursorTargets() {
   document.querySelectorAll('a, button, .card, .compare-box, input, select, textarea').forEach((el) => {
-    el.addEventListener('mouseenter', () => {
-      ring?.classList.add('active');
-      dot?.classList.add('active');
-    });
-    el.addEventListener('mouseleave', () => {
-      ring?.classList.remove('active');
-      dot?.classList.remove('active');
-    });
+    el.addEventListener('mouseenter', () => dot?.classList.add('active'));
+    el.addEventListener('mouseleave', () => dot?.classList.remove('active'));
   });
 }
 

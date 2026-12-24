@@ -35,32 +35,16 @@
 html { background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow-x: hidden; transition: background 0.35s ease, color 0.35s ease; }
 body { background: var(--bg); color: var(--text); min-height: 100vh; cursor: none; overflow-x: clip; transition: background 0.35s ease, color 0.35s ease; }
 
-@media (hover: none) { body { cursor: auto; } .cursor-pointer-svg, .cursor-frame { display: none !important; } }
+@media (hover: none) { body { cursor: auto; } .cursor-sword { display: none !important; } }
 
-/* Unique Geometric Arrow-Shard Cursor (solid theme-matched, zero invert/dot) */
-.cursor-pointer-svg, .cursor-frame {
+/* Standalone Monochrome Crystal-Sword Cursor (no circle, no dot) */
+.cursor-sword {
   position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
-}
-.cursor-pointer-svg {
-  transform: translate(-3px, -2px);
+  transform: translate(-3px, -3px);
   transition: transform 0.14s ease;
   filter: drop-shadow(0 4px 10px var(--shadow));
 }
-.cursor-pointer-svg.active { transform: translate(-3px, -2px) scale(1.16); }
-
-.cursor-frame {
-  width: 34px; height: 34px;
-  transform: translate(-50%, -50%) rotate(0deg);
-  opacity: 0.45;
-  transition: width 0.22s ease, height 0.22s ease, transform 0.28s ease, opacity 0.2s ease;
-}
-.cursor-frame.active {
-  width: 46px; height: 46px; opacity: 0.95;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-.cursor-frame span {
-  position: absolute; width: 8px; height: 8px; border-color: var(--text); border-style: solid;
-}
+.cursor-sword.active { transform: translate(-3px, -3px) scale(1.18) rotate(-8deg); }
 .cursor-frame span:nth-child(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
 .cursor-frame span:nth-child(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
 .cursor-frame span:nth-child(3) { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
