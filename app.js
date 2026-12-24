@@ -418,7 +418,43 @@ const katanaL = buildKatana(0.58);
 const katanaR = buildKatana(-0.58);
 monument.add(katanaL, katanaR);
 
-// Flowing 3D Sumi-e Ink & Silver Ribbons (inspired by windswept ponytail & cloak)
+// Flowing 3D Sharp Tapered Katana Slash Blades Around Crest
+function buildSharpBladeGeo(curve, segs = 96, maxW = 0.16, maxT = 0.028) {
+  const frames = curve.computeFrenetFrames(segs, false);
+  const positions = [];
+  const indices = [];
+  for (let s = 0; s <= segs; s++) {
+    const u = s / segs;
+    const p = curve.getPointAt(u);
+    const n = frames.normals[s];
+    const b = frames.binormals[s];
+    // Taper to razor-sharp needle points at both ends (peaks near leading edge u ~ 0.72)
+    const taper = Math.sin(Math.pow(u, 0.75) * Math.PI);
+    const w = maxW * taper;
+    const t = maxT * taper;
+    // 4 diamond-blade vertices: outer sharp edge, top spine, inner sharp edge, bottom spine
+    positions.push(
+      p.x + n.x * w, p.y + n.y * w, p.z + n.z * w,
+      p.x + b.x * t, p.y + b.y * t, p.z + b.z * t,
+      p.x - n.x * w, p.y - n.y * w, p.z - n.z * w,
+      p.x - b.x * t, p.y - b.y * t, p.z - b.z * t
+    );
+    if (s < segs) {
+      const a = s * 4;
+      const nxt = (s + 1) * 4;
+      for (let k = 0; k < 4; k++) {
+        const k2 = (k + 1) % 4;
+        indices.push(a + k, nxt + k, nxt + k2, a + k, nxt + k2, a + k2);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 const ribbons = [];
 for (let i = 0; i < 3; i++) {
   const pts = [];
@@ -433,8 +469,8 @@ for (let i = 0; i < 3; i++) {
   }
   const curve = new THREE.CatmullRomCurve3(pts);
   const rib = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 96, 0.045 - i * 0.008, 12, false),
-    i === 1 ? silverMat : inkMat
+    buildSharpBladeGeo(curve, 96, 0.17 - i * 0.02, 0.028 - i * 0.004),
+    i === 1 ? silverMat : (i === 2 ? crimsonSealMat : inkMat)
   );
   monument.add(rib);
   ribbons.push(rib);
