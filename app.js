@@ -1,4 +1,8 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ============================================================================
 // 1. DATA VAULT (9 Real 26.3 Maps + 10 Shaders + 2 Texture Packs)
@@ -263,127 +267,233 @@ function bindCursorTargets() {
 }
 
 // ============================================================================
-// 4. REAL-TIME 3D STUDIO MONOCHROME SCULPTURE (THREE.JS)
+// 4. ECLIPSE RIM-LIGHT SHADER STUDIO (3D SOLAR ECLIPSE + GLSL CORONA + BLOOM)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x050505, 0.028);
+scene.fog = new THREE.FogExp2(0x05070e, 0.022);
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 140);
-camera.position.set(0, 0.6, 14.5);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
+const isMobile = () => window.innerWidth <= 760;
+camera.position.set(0, 0.5, isMobile() ? 18.0 : 15.0);
 
-// Procedural Studio PMREM Environment Map for Liquid-Chrome / Platinum Reflections
+// Post-Processing Pipeline (Eclipse Shader Bloom)
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.55,
+  0.60,
+  0.72
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+// Procedural PMREM Studio Reflections
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene();
-envScene.background = new THREE.Color(0x0b0b0b);
+envScene.background = new THREE.Color(0x070a14);
 const stripGeo = new THREE.PlaneGeometry(18, 4);
-const stripWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-const stripSoft = new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide });
-const s1 = new THREE.Mesh(stripGeo, stripWhite); s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
-const s2 = new THREE.Mesh(stripGeo, stripWhite); s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
-const s3 = new THREE.Mesh(stripGeo, stripSoft);  s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
+const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide }));
+s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
+const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
+const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
+s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
 envScene.add(s1, s2, s3);
 let envRT = pmrem.fromScene(envScene, 0.04);
 scene.environment = envRT.texture;
 
-// 3-Point Studio Lighting
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.1);
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
-keyLight.position.set(7, 9, 8);
-const rimLight1 = new THREE.PointLight(0xffffff, 42, 40);
-rimLight1.position.set(-7, 4, -5);
-const rimLight2 = new THREE.PointLight(0xd4d4d4, 28, 40);
-rimLight2.position.set(6, -5, 5);
-scene.add(hemiLight, keyLight, rimLight1, rimLight2);
+// Rim & Key Lighting
+const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x090d16, 0.9);
+const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
+keyLight.position.set(6, 8, 9);
+const rimAmber = new THREE.PointLight(0xf59e0b, 48, 42);
+rimAmber.position.set(4.5, 1.5, -3.5);
+const rimCyan = new THREE.PointLight(0x38bdf8, 34, 38);
+rimCyan.position.set(-6, -3, 4);
+scene.add(hemiLight, keyLight, rimAmber, rimCyan);
 
-const isMobile = () => window.innerWidth <= 760;
+// 1. Monument Placement (framed to the right on desktop so hero text stays razor-sharp)
 const monument = new THREE.Group();
-monument.position.set(window.innerWidth > 900 ? 3.8 : 0, isMobile() ? 0.3 : 0.0, 0);
-if (isMobile()) monument.scale.setScalar(0.68);
+const updateMonumentPlacement = () => {
+  monument.position.set(window.innerWidth > 900 ? 4.4 : 0, isMobile() ? 0.45 : 0.1, 0);
+  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
+  camera.position.z = isMobile() ? 18.0 : 15.0;
+};
+updateMonumentPlacement();
 scene.add(monument);
 
-// Smooth High-Poly Materials (zero boxy/pixelated edges)
-const sculptureMat = new THREE.MeshPhysicalMaterial({
-  color: 0x1c1c1c,
+// Smooth Dark Obsidian Moon Sphere (Eclipsing Core)
+const obsidianMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0b0f1c,
   metalness: 0.92,
-  roughness: 0.14,
+  roughness: 0.16,
   clearcoat: 1.0,
   clearcoatRoughness: 0.08,
-  envMapIntensity: 1.6,
-});
-const ringMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf5f5f5,
-  metalness: 0.95,
-  roughness: 0.12,
-  clearcoat: 1.0,
   envMapIntensity: 1.5,
 });
-const wireMat = new THREE.MeshBasicMaterial({
-  color: 0xffffff,
-  wireframe: true,
+const moonSphere = new THREE.Mesh(new THREE.SphereGeometry(2.25, 64, 64), obsidianMat);
+monument.add(moonSphere);
+
+// 2. Custom GLSL Solar Eclipse Corona Shader Behind Sphere
+const coronaUniforms = {
+  uTime: { value: 0 },
+  uLightMode: { value: 0 },
+};
+const coronaMat = new THREE.ShaderMaterial({
   transparent: true,
-  opacity: 0.14,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: coronaUniforms,
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform float uLightMode;
+    varying vec2 vUv;
+
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p); vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+
+    void main() {
+      vec2 uv = vUv * 2.0 - 1.0;
+      float r = length(uv);
+      float ang = atan(uv.y, uv.x);
+
+      // Sharp glowing eclipse rim around r = 0.43
+      float rim = exp(-abs(r - 0.43) * 18.0);
+      float outerHalo = exp(-max(r - 0.43, 0.0) * 4.5) * step(0.41, r);
+      float plasma = noise(vec2(ang * 3.0 + uTime * 0.35, r * 6.0 - uTime * 0.5));
+      float rays = 0.75 + 0.25 * sin(ang * 8.0 + uTime * 0.7 + plasma * 3.0);
+
+      vec3 goldCol = vec3(1.0, 0.68, 0.16);
+      vec3 cyanCol = vec3(0.22, 0.74, 0.98);
+      vec3 col = mix(goldCol, cyanCol, 0.22 + 0.22 * sin(ang * 2.0 - uTime * 0.4));
+
+      float alpha = (rim * 1.1 + outerHalo * 0.65 * rays) * (1.0 - smoothstep(0.75, 1.0, r));
+      alpha *= mix(1.0, 0.65, uLightMode);
+      gl_FragColor = vec4(col * (1.2 + rim * 0.8), alpha);
+    }
+  `,
+});
+const coronaPlane = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), coronaMat);
+coronaPlane.position.z = -0.35;
+monument.add(coronaPlane);
+
+// 3. Sleek Tilted Gold & Titanium Gyroscope Rings
+const goldRingMat = new THREE.MeshPhysicalMaterial({
+  color: 0xfbbf24,
+  metalness: 0.94,
+  roughness: 0.16,
+  emissive: 0x78350f,
+  emissiveIntensity: 0.35,
+  envMapIntensity: 1.6,
+});
+const cyanRingMat = new THREE.MeshPhysicalMaterial({
+  color: 0x38bdf8,
+  metalness: 0.9,
+  roughness: 0.18,
+  emissive: 0x0284c7,
+  emissiveIntensity: 0.45,
 });
 
-// 1. Central Twisted Liquid-Chrome Torus-Knot Sculpture (260x48 smooth segments)
-const knotMesh = new THREE.Mesh(
-  new THREE.TorusKnotGeometry(2.15, 0.56, 260, 48, 2, 3),
-  sculptureMat
-);
-monument.add(knotMesh);
+const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.055, 20, 120), goldRingMat);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.035, 20, 120), cyanRingMat);
+const ring3 = new THREE.Mesh(new THREE.TorusGeometry(4.45, 0.025, 16, 120), obsidianMat);
+ring1.rotation.set(0.65, 0.25, 0);
+ring2.rotation.set(-0.55, 0.75, 0.35);
+ring3.rotation.set(1.15, -0.35, 0.15);
+monument.add(ring1, ring2, ring3);
 
-// 2. Smooth Geodesic Core Sphere + Subtle Architectural Wireframe Shell
-const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 4), ringMat);
-monument.add(innerCore);
-
-const outerCage = new THREE.Mesh(new THREE.IcosahedronGeometry(4.45, 2), wireMat);
-monument.add(outerCage);
-
-// 3. Precision 3-Axis Gyroscopic Rings (128 smooth radial segments)
-const gimbal1 = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.055, 20, 128), ringMat);
-const gimbal2 = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.035, 20, 128), ringMat);
-const gimbal3 = new THREE.Mesh(new THREE.TorusGeometry(4.85, 0.025, 16, 128), sculptureMat);
-gimbal1.rotation.set(0.55, 0.3, 0);
-gimbal2.rotation.set(-0.7, 0.8, 0.4);
-gimbal3.rotation.set(1.1, -0.4, 0.2);
-monument.add(gimbal1, gimbal2, gimbal3);
-
-// 4. Smooth Circular Bokeh Dust Motes (no harsh square pixels!)
-function makeSoftCircleTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.65)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
+// 4. Soft Volumetric Rim-Light Shafts Behind Eclipse
+const shaftMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  side: THREE.DoubleSide,
+  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xf59e0b) } },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    void main() {
+      float edge = sin(vUv.x * 3.14159);
+      float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.35, vUv.y);
+      float pulse = 0.7 + 0.3 * sin(uTime * 1.2 + vUv.x * 4.0);
+      gl_FragColor = vec4(uColor, edge * edge * fade * pulse * 0.14);
+    }
+  `,
+});
+for (let i = 0; i < 3; i++) {
+  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 16), shaftMat);
+  shaft.position.set(-1.6 + i * 1.6, 1.0, -1.8);
+  shaft.rotation.z = -0.3 + i * 0.3;
+  monument.add(shaft);
 }
 
-const pCount = 380;
+// 5. Sparse Soft-Glow Solar Embers (no harsh square dots)
+const pCount = 200;
 const pPos = new Float32Array(pCount * 3);
+const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
   pPos[i * 3] = (Math.random() - 0.5) * 34;
   pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
-  pPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+  pPhase[i] = Math.random() * Math.PI * 2;
 }
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-const pMat = new THREE.PointsMaterial({
-  color: 0xffffff,
-  map: makeSoftCircleTexture(),
-  size: 0.28,
+pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhase, 1));
+const pMat = new THREE.ShaderMaterial({
   transparent: true,
-  opacity: 0.55,
   depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xfbbf24) } },
+  vertexShader: `
+    attribute float aPhase;
+    uniform float uTime;
+    varying float vAlpha;
+    void main() {
+      vec3 pos = position;
+      pos.y += mod(uTime * 0.35 + aPhase * 2.0, 14.0) - 7.0;
+      pos.x += sin(uTime * 0.5 + aPhase) * 0.4;
+      vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+      gl_PointSize = clamp(20.0 / -mv.z, 2.0, 8.0);
+      vAlpha = 0.4 + 0.6 * sin(uTime * 1.6 + aPhase * 4.0);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    varying float vAlpha;
+    void main() {
+      float d = length(gl_PointCoord - vec2(0.5));
+      if (d > 0.5) discard;
+      float soft = pow(1.0 - d * 2.0, 2.2);
+      gl_FragColor = vec4(uColor, soft * vAlpha * 0.75);
+    }
+  `,
 });
 const particles = new THREE.Points(pGeo, pMat);
 scene.add(particles);
@@ -401,38 +511,30 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  monument.position.x = window.innerWidth > 900 ? 3.8 : 0;
-  monument.position.y = isMobile() ? 0.3 : 0.0;
-  monument.scale.setScalar(isMobile() ? 0.68 : 1.0);
-  camera.position.z = isMobile() ? 17.5 : 14.5;
+  composer.setSize(window.innerWidth, window.innerHeight);
+  updateMonumentPlacement();
 });
-if (isMobile()) camera.position.z = 17.5;
 
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  knotMesh.rotation.x = t * 0.16;
-  knotMesh.rotation.y = t * 0.24;
-  innerCore.rotation.y = -t * 0.35;
-  outerCage.rotation.y = t * 0.08;
-  outerCage.rotation.z = t * 0.05;
+  coronaUniforms.uTime.value = t;
+  coronaPlane.lookAt(camera.position);
 
-  gimbal1.rotation.x = 0.55 + t * 0.22;
-  gimbal1.rotation.y = 0.3 + t * 0.14;
-  gimbal2.rotation.y = 0.8 - t * 0.19;
-  gimbal2.rotation.z = 0.4 + t * 0.15;
-  gimbal3.rotation.x = 1.1 - t * 0.12;
-  gimbal3.rotation.z = 0.2 + t * 0.18;
+  moonSphere.rotation.y = t * 0.14;
+  ring1.rotation.x = 0.65 + t * 0.24;
+  ring1.rotation.y = 0.25 + t * 0.16;
+  ring2.rotation.y = 0.75 - t * 0.2;
+  ring2.rotation.z = 0.35 + t * 0.15;
+  ring3.rotation.x = 1.15 - t * 0.12;
+  ring3.rotation.z = 0.15 + t * 0.18;
 
-  rimLight1.position.x = Math.cos(t * 0.6) * 8;
-  rimLight1.position.z = Math.sin(t * 0.6) * 8;
+  particles.rotation.y = t * 0.018;
+  camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
+  camera.position.y += (0.5 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
+  camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
 
-  particles.rotation.y = t * 0.02;
-  camera.position.x += (normX * 1.4 - camera.position.x) * 0.05;
-  camera.position.y += (0.6 + normY * 0.8 - scrollRatio * 2.8 - camera.position.y) * 0.05;
-  camera.lookAt(monument.position.x * 0.42, -scrollRatio * 1.6, 0);
-
-  renderer.render(scene, camera);
+  composer.render();
   requestAnimationFrame(animate3D);
 }
 animate3D();
@@ -445,29 +547,25 @@ function applyTheme(mode) {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
   if (mode === 'light') {
-    scene.fog.color.setHex(0xf6f6f6);
-    envScene.background.setHex(0xe5e5e5);
+    coronaUniforms.uLightMode.value = 1.0;
+    scene.fog.color.setHex(0xf8fafc);
+    envScene.background.setHex(0xe2e8f0);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    sculptureMat.color.setHex(0x262626);
-    ringMat.color.setHex(0x141414);
-    wireMat.color.setHex(0x111111);
-    wireMat.opacity = 0.14;
-    pMat.color.setHex(0x222222);
-    pMat.opacity = 0.35;
+    obsidianMat.color.setHex(0x1e293b);
+    bloomPass.strength = 0.25;
+    pMat.uniforms.uColor.value.setHex(0xd97706);
   } else {
-    scene.fog.color.setHex(0x050505);
-    envScene.background.setHex(0x0b0b0b);
+    coronaUniforms.uLightMode.value = 0.0;
+    scene.fog.color.setHex(0x05070e);
+    envScene.background.setHex(0x070a14);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    sculptureMat.color.setHex(0x1c1c1c);
-    ringMat.color.setHex(0xf5f5f5);
-    wireMat.color.setHex(0xffffff);
-    wireMat.opacity = 0.14;
-    pMat.color.setHex(0xffffff);
-    pMat.opacity = 0.55;
+    obsidianMat.color.setHex(0x0b0f1c);
+    bloomPass.strength = 0.55;
+    pMat.uniforms.uColor.value.setHex(0xfbbf24);
   }
 }
 
