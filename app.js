@@ -289,16 +289,16 @@ envScene.add(s1, s2, s3);
 let envRT = pmrem.fromScene(envScene, 0.04);
 scene.environment = envRT.texture;
 
-const hemiLight = new THREE.HemisphereLight(0xf4f4f5, 0x18181b, 1.0);
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+const hemiLight = new THREE.HemisphereLight(0xf4f4f5, 0x18181b, 1.15);
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.9);
 keyLight.position.set(-6, 10, 8);
-const rimLight = new THREE.PointLight(0xe4e4e7, 40, 42);
+const rimLight = new THREE.PointLight(0xf4f4f5, 52, 46);
 rimLight.position.set(6, 3, -4);
-const sealLight = new THREE.PointLight(0xef4444, 18, 26);
+const sealLight = new THREE.PointLight(0xef4444, 24, 28);
 sealLight.position.set(4.5, -2.5, 4);
 scene.add(hemiLight, keyLight, rimLight, sealLight);
 
-// 1. Diagonal Sumi-e Spotlight Backdrop Shader (matches channel logo lighting)
+// 1. Diagonal Sumi-e Spotlight + Radial Crest Glow Shader
 const bgUniforms = {
   uTime: { value: 0 },
   uLightMode: { value: 0 },
@@ -319,12 +319,13 @@ const bgMat = new THREE.ShaderMaterial({
     uniform float uLightMode;
     varying vec2 vUv;
     void main() {
-      // Dramatic diagonal light slash across dark ink / warm washi paper
       float diag = (vUv.x * 0.72 + vUv.y * 0.68) - 0.68;
-      float beam = exp(-abs(diag - sin(uTime * 0.35) * 0.04) * 5.2) * 0.24;
-      float beam2 = exp(-abs(diag + 0.28) * 8.0) * 0.12;
-      vec3 col = mix(vec3(0.85, 0.86, 0.90), vec3(0.18, 0.18, 0.22), uLightMode);
-      gl_FragColor = vec4(col, (beam + beam2) * mix(1.0, 0.45, uLightMode));
+      float beam = exp(-abs(diag - sin(uTime * 0.35) * 0.04) * 4.8) * 0.30;
+      float beam2 = exp(-abs(diag + 0.28) * 7.5) * 0.15;
+      float crestGlow = exp(-length(vUv - vec2(0.62, 0.52)) * 4.2) * 0.26;
+      vec3 col = mix(vec3(0.90, 0.91, 0.95), vec3(0.16, 0.16, 0.20), uLightMode);
+      vec3 sealTint = vec3(0.86, 0.15, 0.15) * crestGlow * 0.35 * (1.0 - uLightMode * 0.6);
+      gl_FragColor = vec4(col * (beam + beam2 + crestGlow) + sealTint, clamp((beam + beam2 + crestGlow) * mix(1.0, 0.45, uLightMode), 0.0, 0.85));
     }
   `,
 });
@@ -504,6 +505,8 @@ function animate3D() {
   medallion.rotation.y = Math.sin(t * 0.55) * 0.34 + normX * 0.25;
   medallion.rotation.x = Math.cos(t * 0.45) * 0.08 - normY * 0.14;
   monument.position.y = (isMobile() ? 0.35 : 0.1) + Math.sin(t * 1.05) * 0.14;
+  crimsonSealMat.emissiveIntensity = 0.6 + 0.35 * Math.sin(t * 1.8);
+  rimLight.position.x = 6 + Math.cos(t * 0.5) * 2.5;
 
   katanaL.rotation.z = 0.58 + Math.sin(t * 0.7) * 0.04;
   katanaR.rotation.z = -0.58 - Math.sin(t * 0.7) * 0.04;

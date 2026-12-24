@@ -89,9 +89,10 @@ a, button, .btn, .theme-btn, .tab-btn, .compare-box { cursor: pointer; }
 }
 .btn:hover { border-color: var(--border-bright); transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow); }
 .btn-primary {
-  background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-bg);
+  background: var(--btn-bg); color: var(--btn-text); border-color: transparent;
+  box-shadow: 0 8px 26px var(--shadow);
 }
-.btn-primary:hover { opacity: 0.9; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(220, 38, 38, 0.22), 0 8px 24px var(--shadow); }
 
 main { position: relative; z-index: 2; }
 
