@@ -455,6 +455,34 @@ function buildSharpBladeGeo(curve, segs = 96, maxW = 0.16, maxT = 0.028) {
   return geo;
 }
 
+const bladeSilverMat = new THREE.MeshPhysicalMaterial({
+  color: 0xf4f4f5,
+  metalness: 1.0,
+  roughness: 0.12,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.06,
+  envMapIntensity: 2.4,
+  flatShading: true,
+});
+const bladeObsidianMat = new THREE.MeshPhysicalMaterial({
+  color: 0x3f3f46,
+  metalness: 1.0,
+  roughness: 0.16,
+  clearcoat: 1.0,
+  envMapIntensity: 2.2,
+  flatShading: true,
+});
+const bladeCrimsonMat = new THREE.MeshPhysicalMaterial({
+  color: 0xef4444,
+  metalness: 0.92,
+  roughness: 0.16,
+  clearcoat: 1.0,
+  emissive: 0x7f1d1d,
+  emissiveIntensity: 0.35,
+  envMapIntensity: 2.1,
+  flatShading: true,
+});
+
 const ribbons = [];
 for (let i = 0; i < 3; i++) {
   const pts = [];
@@ -468,9 +496,11 @@ for (let i = 0; i < 3; i++) {
     ));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = buildSharpBladeGeo(curve, 96, 0.21 - i * 0.02, 0.065 - i * 0.008).toNonIndexed();
+  geo.computeVertexNormals();
   const rib = new THREE.Mesh(
-    buildSharpBladeGeo(curve, 96, 0.17 - i * 0.02, 0.028 - i * 0.004),
-    i === 1 ? silverMat : (i === 2 ? crimsonSealMat : inkMat)
+    geo,
+    i === 1 ? bladeSilverMat : (i === 2 ? bladeCrimsonMat : bladeObsidianMat)
   );
   monument.add(rib);
   ribbons.push(rib);
