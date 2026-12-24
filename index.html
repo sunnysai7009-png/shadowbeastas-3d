@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="twilight">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHADOW BEAST // @ShadowbeastAS — 3D Minecraft Worlds, Shaders & Packs</title>
+  <title>SHADOW BEAST // @ShadowbeastAS — 3D Minecraft Worlds, Shaders &amp; Packs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <!-- Preloader -->
@@ -17,14 +17,13 @@
     <div class="pre-sub">INITIALIZING 3D SHADER VAULT</div>
   </div>
 
-  <!-- Standalone Monochrome Crystal-Sword Cursor (zero circle/dot) -->
+  <!-- Enchanted Diamond-Amethyst Minecraft Sword Cursor -->
   <div class="cursor-sword" id="cursor-dot">
     <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Sleek pointing crystal blade -->
-      <path d="M3 3L16 7L22 13L13 22L7 16L3 3Z" fill="var(--btn-bg)" stroke="var(--btn-text)" stroke-width="1.8" stroke-linejoin="round"/>
-      <!-- Guard & hilt -->
-      <path d="M12 23L23 12M19 19L27 27" stroke="var(--btn-bg)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M19 19L27 27" stroke="var(--btn-text)" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M3 3L16 7L22 13L13 22L7 16L3 3Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M3 3L17 17" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M12 23L23 12" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M19 19L27 27" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
     </svg>
   </div>
 
@@ -49,10 +48,10 @@
     </div>
   </header>
 
-  <!-- Floating Dark / White Theme Switcher -->
-  <div class="theme-dock" title="Switch Dark / White Theme">
-    <button class="theme-btn active" data-mode="dark">DARK</button>
-    <button class="theme-btn" data-mode="light">WHITE</button>
+  <!-- Shader Time Switcher Dock -->
+  <div class="theme-dock" title="Switch Shader Lighting">
+    <button class="theme-btn active" data-mode="twilight">TWILIGHT</button>
+    <button class="theme-btn" data-mode="daylight">DAYLIGHT</button>
   </div>
 
   <main id="top">
@@ -225,6 +224,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>

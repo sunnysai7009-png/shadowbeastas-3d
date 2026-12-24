@@ -104,12 +104,12 @@ const VAULT_ITEMS = [
     cmd: '/tp @s 0.5 65.0 -24.0 0.0 -4.0',
   },
 
-  // --- 10 TOP SHADERS (Monochrome B&W Banners) ---
+  // --- 10 TOP SHADERS (Vibrant Minecraft Theme Banners) ---
   {
     type: 'shader',
     title: 'Eclipse Shaders',
     badge: 'HERO PICK',
-    grad: 'linear-gradient(135deg, #0a0a0a, #3a3a3a)',
+    grad: 'linear-gradient(135deg, #4c1d95, #f59e0b)',
     meta: 'Iris / OptiFine · Best for Twilight & Bloom',
     desc: 'Rich atmospheric twilight glow, crisp puddles & mirror water reflections, and intense emissive crystal bloom.',
     url: 'https://modrinth.com/shader/eclipse-shader',
@@ -118,7 +118,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'DERCODE 1.8b3',
     badge: 'CINEMATIC',
-    grad: 'linear-gradient(135deg, #111111, #4a4a4a)',
+    grad: 'linear-gradient(135deg, #1e1b4b, #ec4899)',
     meta: 'Iris 26.3 · High-Contrast Godrays',
     desc: 'Ultra-cinematic sunbeams, crisp reflections, and punchy LUT color grading.',
     url: 'https://modrinth.com/shader/dercode',
@@ -127,7 +127,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Bliss Shaders',
     badge: 'ATMOSPHERIC',
-    grad: 'linear-gradient(135deg, #141414, #525252)',
+    grad: 'linear-gradient(135deg, #0f766e, #fde68a)',
     meta: 'Chocapic13 Edit · Dynamic Fog & Caustics',
     desc: 'Soft volumetric fog, realistic horizon haze, and stunning underwater caustics.',
     url: 'https://modrinth.com/shader/bliss-shader',
@@ -136,7 +136,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Complementary Unbound',
     badge: 'ALL-ROUNDER',
-    grad: 'linear-gradient(135deg, #0d0d0d, #3f3f3f)',
+    grad: 'linear-gradient(135deg, #1d4ed8, #38bdf8)',
     meta: 'r5.10.1 · Smooth FPS + Reflections',
     desc: 'Vibrant water, crisp volumetric clouds, and balanced colored lighting for every biome.',
     url: 'https://modrinth.com/shader/complementary-unbound',
@@ -145,7 +145,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Complementary Reimagined',
     badge: 'VANILLA+',
-    grad: 'linear-gradient(135deg, #181818, #444444)',
+    grad: 'linear-gradient(135deg, #047857, #6ee7b7)',
     meta: 'r5.10.1 · Stylized Vanilla Aesthetic',
     desc: 'Preserves classic blocky charm with upgraded lighting, shadows, and gentle water shimmer.',
     url: 'https://modrinth.com/shader/complementary-reimagined',
@@ -154,7 +154,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Solas Shader V3.9',
     badge: 'COLORED LIGHT',
-    grad: 'linear-gradient(135deg, #090909, #353535)',
+    grad: 'linear-gradient(135deg, #312e81, #22d3ee)',
     meta: 'Iris · Multi-Colored Blocklight',
     desc: 'Dreamy pastel skies and vibrant colored light from lanterns, amethyst, and froglights.',
     url: 'https://modrinth.com/shader/solas-shader',
@@ -163,7 +163,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Photon Shader v1.4',
     badge: 'REALISTIC',
-    grad: 'linear-gradient(135deg, #121212, #4d4d4d)',
+    grad: 'linear-gradient(135deg, #0f172a, #818cf8)',
     meta: 'Iris · Volumetric Clouds & SSR',
     desc: 'Clean physically inspired atmosphere, crisp water reflections, and smooth performance.',
     url: 'https://modrinth.com/shader/photon-shader',
@@ -172,7 +172,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'AstraLex V93.0',
     badge: 'STYLIZED',
-    grad: 'linear-gradient(135deg, #0b0b0b, #3c3c3c)',
+    grad: 'linear-gradient(135deg, #701a75, #f472b6)',
     meta: 'BSL Edit · Stars, Aurora & Bloom',
     desc: 'Bold fantasy lighting, glowing stars, lens flares, and rich water reflections.',
     url: 'https://www.curseforge.com/minecraft/customization/astralex-shader-bsl-edit',
@@ -181,7 +181,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Kappa v5.3',
     badge: 'HIGH-END',
-    grad: 'linear-gradient(135deg, #161616, #555555)',
+    grad: 'linear-gradient(135deg, #18181b, #fb923c)',
     meta: 'Iris · Realistic Reflections',
     desc: 'Photorealistic sky scattering, deep shadows, and sharp specular reflections.',
     url: 'https://www.curseforge.com/minecraft/customization/kappa-shader',
@@ -190,7 +190,7 @@ const VAULT_ITEMS = [
     type: 'shader',
     title: 'Lux v1.3',
     badge: 'VIBRANT',
-    grad: 'linear-gradient(135deg, #0f0f0f, #424242)',
+    grad: 'linear-gradient(135deg, #0369a1, #2dd4bf)',
     meta: 'Iris · Bright Ocean & Glow',
     desc: 'Crisp blue water clarity, bright emissives, and smooth underwater visibility.',
     url: 'https://modrinth.com/shader/lux-shader',
@@ -201,7 +201,7 @@ const VAULT_ITEMS = [
     type: 'pack',
     title: 'Patrix 26.3 (32x / 64x)',
     badge: 'FEATURED PACK',
-    grad: 'linear-gradient(135deg, #080808, #464646)',
+    grad: 'linear-gradient(135deg, #3f6212, #eab308)',
     meta: '32x Free / 64x Patreon · PBR Normals + Leaves',
     desc: 'The photorealistic resource pack behind @ShadowbeastAS videos — custom 3D leaves, bark, petals, and specular reflections.',
     url: 'https://www.patreon.com/patrix',
@@ -210,7 +210,7 @@ const VAULT_ITEMS = [
     type: 'pack',
     title: 'Vanilla Mashup 1.5',
     badge: 'LIGHTWEIGHT',
-    grad: 'linear-gradient(135deg, #1a1a1a, #4e4e4e)',
+    grad: 'linear-gradient(135deg, #1e293b, #64748b)',
     meta: '16x Enhanced Vanilla · High FPS',
     desc: 'Clean connected textures and subtle foliage improvements while keeping full vanilla performance.',
     url: 'https://modrinth.com/resourcepacks',
@@ -263,128 +263,170 @@ function bindCursorTargets() {
 }
 
 // ============================================================================
-// 4. REAL-TIME 3D STUDIO MONOCHROME SCULPTURE (THREE.JS)
+// 4. REAL-TIME 3D ANIMATED MINECRAFT FLOATING ISLAND & TORII SHRINE (THREE.JS)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x050505, 0.028);
+scene.fog = new THREE.FogExp2(0x080b14, 0.026);
 
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 140);
-camera.position.set(0, 0.6, 14.5);
+camera.position.set(0, 2.6, 16.5);
 
-// Procedural Studio PMREM Environment Map for Liquid-Chrome / Platinum Reflections
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envScene = new THREE.Scene();
-envScene.background = new THREE.Color(0x0b0b0b);
-const stripGeo = new THREE.PlaneGeometry(18, 4);
-const stripWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-const stripSoft = new THREE.MeshBasicMaterial({ color: 0x888888, side: THREE.DoubleSide });
-const s1 = new THREE.Mesh(stripGeo, stripWhite); s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
-const s2 = new THREE.Mesh(stripGeo, stripWhite); s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
-const s3 = new THREE.Mesh(stripGeo, stripSoft);  s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
-envScene.add(s1, s2, s3);
-let envRT = pmrem.fromScene(envScene, 0.04);
-scene.environment = envRT.texture;
+// Shader-style Minecraft Lighting
+const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e1b4b, 1.0);
+const sunLight = new THREE.DirectionalLight(0xfef08a, 2.4);
+sunLight.position.set(9, 12, 8);
+const crystalLight = new THREE.PointLight(0xa855f7, 36, 30);
+crystalLight.position.set(0, 3.5, 2);
+const lanternLight = new THREE.PointLight(0xf59e0b, 26, 24);
+lanternLight.position.set(-2.5, 1.5, 2);
+scene.add(hemiLight, sunLight, crystalLight, lanternLight);
 
-// 3-Point Studio Lighting
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.1);
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
-keyLight.position.set(7, 9, 8);
-const rimLight1 = new THREE.PointLight(0xffffff, 42, 40);
-rimLight1.position.set(-7, 4, -5);
-const rimLight2 = new THREE.PointLight(0xd4d4d4, 28, 40);
-rimLight2.position.set(6, -5, 5);
-scene.add(hemiLight, keyLight, rimLight1, rimLight2);
-
-const isMobile = () => window.innerWidth <= 760;
-const monument = new THREE.Group();
-monument.position.set(window.innerWidth > 900 ? 3.8 : 0, isMobile() ? 0.3 : 0.0, 0);
-if (isMobile()) monument.scale.setScalar(0.68);
-scene.add(monument);
-
-// Smooth High-Poly Materials (zero boxy/pixelated edges)
-const sculptureMat = new THREE.MeshPhysicalMaterial({
-  color: 0x1c1c1c,
-  metalness: 0.92,
-  roughness: 0.14,
-  clearcoat: 1.0,
-  clearcoatRoughness: 0.08,
-  envMapIntensity: 1.6,
-});
-const ringMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf5f5f5,
-  metalness: 0.95,
-  roughness: 0.12,
-  clearcoat: 1.0,
-  envMapIntensity: 1.5,
-});
-const wireMat = new THREE.MeshBasicMaterial({
-  color: 0xffffff,
-  wireframe: true,
-  transparent: true,
-  opacity: 0.14,
-});
-
-// 1. Central Twisted Liquid-Chrome Torus-Knot Sculpture (260x48 smooth segments)
-const knotMesh = new THREE.Mesh(
-  new THREE.TorusKnotGeometry(2.15, 0.56, 260, 48, 2, 3),
-  sculptureMat
-);
-monument.add(knotMesh);
-
-// 2. Smooth Geodesic Core Sphere + Subtle Architectural Wireframe Shell
-const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 4), ringMat);
-monument.add(innerCore);
-
-const outerCage = new THREE.Mesh(new THREE.IcosahedronGeometry(4.45, 2), wireMat);
-monument.add(outerCage);
-
-// 3. Precision 3-Axis Gyroscopic Rings (128 smooth radial segments)
-const gimbal1 = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.055, 20, 128), ringMat);
-const gimbal2 = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.035, 20, 128), ringMat);
-const gimbal3 = new THREE.Mesh(new THREE.TorusGeometry(4.85, 0.025, 16, 128), sculptureMat);
-gimbal1.rotation.set(0.55, 0.3, 0);
-gimbal2.rotation.set(-0.7, 0.8, 0.4);
-gimbal3.rotation.set(1.1, -0.4, 0.2);
-monument.add(gimbal1, gimbal2, gimbal3);
-
-// 4. Smooth Circular Bokeh Dust Motes (no harsh square pixels!)
-function makeSoftCircleTexture() {
+// Procedural 16x16 Crisp Pixel-Art Minecraft Block Textures
+function makePixelTex(drawFn) {
   const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
+  c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.65)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
+  drawFn(ctx);
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  return tex;
 }
 
-const pCount = 380;
+const grassTopTex = makePixelTex((ctx) => {
+  ctx.fillStyle = '#4ade80'; ctx.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < 64; i++) {
+    ctx.fillStyle = i % 3 === 0 ? '#22c55e' : '#16a34a';
+    ctx.fillRect((i * 7) % 16, (i * 11) % 16, 1, 1);
+  }
+});
+const grassSideTex = makePixelTex((ctx) => {
+  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < 50; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#92400e' : '#451a03';
+    ctx.fillRect((i * 5) % 16, 4 + ((i * 9) % 12), 1, 1);
+  }
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, 16, 4);
+  for (let x = 0; x < 16; x += 2) ctx.fillRect(x, 4, 1, (x % 4 === 0) ? 2 : 1);
+});
+const stoneTex = makePixelTex((ctx) => {
+  ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < 45; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#1e293b' : '#475569';
+    ctx.fillRect((i * 13) % 16, (i * 7) % 16, 2, 1);
+  }
+});
+const cherryTex = makePixelTex((ctx) => {
+  ctx.fillStyle = '#f472b6'; ctx.fillRect(0, 0, 16, 16);
+  for (let i = 0; i < 55; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#f9a8d4' : '#db2777';
+    ctx.fillRect((i * 9) % 16, (i * 5) % 16, 1, 1);
+  }
+});
+
+const grassMats = [
+  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
+  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
+  new THREE.MeshStandardMaterial({ map: grassTopTex, roughness: 0.85 }),
+  new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }),
+  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
+  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
+];
+const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85 });
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55 });
+const amethystMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 1.1, roughness: 0.25 });
+const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.6 });
+const cherryMat = new THREE.MeshStandardMaterial({ map: cherryTex, roughness: 0.75 });
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.35 });
+
+const isMobile = () => window.innerWidth <= 760;
+const island = new THREE.Group();
+island.position.set(window.innerWidth > 900 ? 3.9 : 0, isMobile() ? -0.3 : -0.4, 0);
+if (isMobile()) island.scale.setScalar(0.68);
+scene.add(island);
+
+const blockGeo = new THREE.BoxGeometry(1, 1, 1);
+function addBlock(x, y, z, mat, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Mesh(blockGeo, mat);
+  m.position.set(x, y, z);
+  if (sx !== 1 || sy !== 1 || sz !== 1) m.scale.set(sx, sy, sz);
+  island.add(m);
+  return m;
+}
+
+// 1. Floating 7x7 Grass + Tapered Deepslate Island Base
+for (let x = -3; x <= 3; x++) {
+  for (let z = -3; z <= 3; z++) {
+    const d = Math.abs(x) + Math.abs(z);
+    if (d <= 4) {
+      if (x >= 1 && x <= 2 && z >= 0 && z <= 1) {
+        addBlock(x, 0, z, waterMat, 1, 0.88, 1);
+        addBlock(x, -1, z, stoneMat);
+      } else {
+        addBlock(x, 0, z, grassMats);
+        addBlock(x, -1, z, stoneMat);
+      }
+    }
+    if (d <= 2) addBlock(x, -2, z, stoneMat);
+    if (d <= 1) addBlock(x, -3, z, stoneMat);
+  }
+}
+
+// 2. Crimson & Blackstone Torii Gate
+for (const side of [-2, 2]) {
+  addBlock(side, 1, -1, stoneMat);
+  addBlock(side, 2, -1, crimsonMat);
+  addBlock(side, 3, -1, crimsonMat);
+  addBlock(side, 4, -1, crimsonMat);
+}
+for (let x = -3; x <= 3; x++) addBlock(x, 5, -1, crimsonMat);
+addBlock(-3, 5.4, -1, stoneMat, 1.1, 0.5, 1.1);
+addBlock(3, 5.4, -1, stoneMat, 1.1, 0.5, 1.1);
+for (let x = -2; x <= 2; x++) addBlock(x, 3.8, -1, crimsonMat, 1, 0.5, 0.7);
+
+// Hanging Lanterns
+addBlock(-2, 4.2, 0, lanternMat, 0.42, 0.55, 0.42);
+addBlock(2, 4.2, 0, lanternMat, 0.42, 0.55, 0.42);
+
+// 3. Cherry Blossom Tree on Left Edge
+addBlock(-2, 1, 2, woodMat, 0.7, 1, 0.7);
+addBlock(-2, 2, 2, woodMat, 0.7, 1, 0.7);
+for (let dx = -1; dx <= 1; dx++) {
+  for (let dz = -1; dz <= 1; dz++) {
+    addBlock(-2 + dx, 3, 2 + dz, cherryMat);
+    if (Math.abs(dx) + Math.abs(dz) <= 1) addBlock(-2 + dx, 4, 2 + dz, cherryMat);
+  }
+}
+
+// 4. Orbiting Amethyst & Emerald Shards
+const orbitShards = [];
+for (let i = 0; i < 14; i++) {
+  const mat = i % 2 === 0 ? amethystMat : new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.9 });
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), mat);
+  m.userData = { ang: (i / 14) * Math.PI * 2, rad: 4.5 + (i % 3) * 0.9, y: 0.5 + (i % 4) * 1.1, spd: 0.32 + (i % 3) * 0.1 };
+  island.add(m);
+  orbitShards.push(m);
+}
+
+// 5. Drifting Cherry Petals & Glowing Fireflies
+const pCount = 340;
 const pPos = new Float32Array(pCount * 3);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 34;
-  pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
-  pPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+  pPos[i * 3] = (Math.random() - 0.5) * 32;
+  pPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
 }
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-const pMat = new THREE.PointsMaterial({
-  color: 0xffffff,
-  map: makeSoftCircleTexture(),
-  size: 0.28,
-  transparent: true,
-  opacity: 0.55,
-  depthWrite: false,
-});
+const pMat = new THREE.PointsMaterial({ color: 0xf9a8d4, size: 0.16, transparent: true, opacity: 0.85 });
 const particles = new THREE.Points(pGeo, pMat);
 scene.add(particles);
 
@@ -401,81 +443,62 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  monument.position.x = window.innerWidth > 900 ? 3.8 : 0;
-  monument.position.y = isMobile() ? 0.3 : 0.0;
-  monument.scale.setScalar(isMobile() ? 0.68 : 1.0);
-  camera.position.z = isMobile() ? 17.5 : 14.5;
+  island.position.x = window.innerWidth > 900 ? 3.9 : 0;
+  island.position.y = isMobile() ? -0.3 : -0.4;
+  island.scale.setScalar(isMobile() ? 0.68 : 1.0);
+  camera.position.z = isMobile() ? 19.0 : 16.5;
 });
-if (isMobile()) camera.position.z = 17.5;
+if (isMobile()) camera.position.z = 19.0;
 
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  knotMesh.rotation.x = t * 0.16;
-  knotMesh.rotation.y = t * 0.24;
-  innerCore.rotation.y = -t * 0.35;
-  outerCage.rotation.y = t * 0.08;
-  outerCage.rotation.z = t * 0.05;
+  island.rotation.y = Math.sin(t * 0.25) * 0.45 + scrollRatio * 1.4;
+  island.position.y = (isMobile() ? -0.3 : -0.4) + Math.sin(t * 1.1) * 0.28;
 
-  gimbal1.rotation.x = 0.55 + t * 0.22;
-  gimbal1.rotation.y = 0.3 + t * 0.14;
-  gimbal2.rotation.y = 0.8 - t * 0.19;
-  gimbal2.rotation.z = 0.4 + t * 0.15;
-  gimbal3.rotation.x = 1.1 - t * 0.12;
-  gimbal3.rotation.z = 0.2 + t * 0.18;
+  orbitShards.forEach((s) => {
+    const a = s.userData.ang + t * s.userData.spd;
+    s.position.set(Math.cos(a) * s.userData.rad, s.userData.y + Math.sin(t * 1.6 + a) * 0.35, Math.sin(a) * s.userData.rad);
+    s.rotation.y = t * 1.4;
+  });
 
-  rimLight1.position.x = Math.cos(t * 0.6) * 8;
-  rimLight1.position.z = Math.sin(t * 0.6) * 8;
-
-  particles.rotation.y = t * 0.02;
+  particles.rotation.y = t * 0.025;
   camera.position.x += (normX * 1.4 - camera.position.x) * 0.05;
-  camera.position.y += (0.6 + normY * 0.8 - scrollRatio * 2.8 - camera.position.y) * 0.05;
-  camera.lookAt(monument.position.x * 0.42, -scrollRatio * 1.6, 0);
+  camera.position.y += (2.6 + normY * 0.9 - scrollRatio * 2.5 - camera.position.y) * 0.05;
+  camera.lookAt(island.position.x * 0.45, 1.0 - scrollRatio * 1.5, 0);
 
   renderer.render(scene, camera);
   requestAnimationFrame(animate3D);
 }
 animate3D();
 
-// Dark <-> White Theme Switcher
+// Shader Time Theme Switcher (Twilight / Daylight)
 function applyTheme(mode) {
   document.documentElement.setAttribute('data-theme', mode);
-  localStorage.setItem('sb_theme', mode);
+  localStorage.setItem('sb_mc_theme', mode);
   document.querySelectorAll('.theme-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
-  if (mode === 'light') {
-    scene.fog.color.setHex(0xf6f6f6);
-    envScene.background.setHex(0xe5e5e5);
-    envRT.dispose();
-    envRT = pmrem.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
-    sculptureMat.color.setHex(0x262626);
-    ringMat.color.setHex(0x141414);
-    wireMat.color.setHex(0x111111);
-    wireMat.opacity = 0.14;
-    pMat.color.setHex(0x222222);
-    pMat.opacity = 0.35;
+  if (mode === 'daylight') {
+    scene.fog.color.setHex(0xdbeafe);
+    hemiLight.color.setHex(0xe0f2fe);
+    hemiLight.groundColor.setHex(0x86efac);
+    sunLight.intensity = 3.2;
+    pMat.color.setHex(0xf472b6);
   } else {
-    scene.fog.color.setHex(0x050505);
-    envScene.background.setHex(0x0b0b0b);
-    envRT.dispose();
-    envRT = pmrem.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
-    sculptureMat.color.setHex(0x1c1c1c);
-    ringMat.color.setHex(0xf5f5f5);
-    wireMat.color.setHex(0xffffff);
-    wireMat.opacity = 0.14;
-    pMat.color.setHex(0xffffff);
-    pMat.opacity = 0.55;
+    scene.fog.color.setHex(0x080b14);
+    hemiLight.color.setHex(0x93c5fd);
+    hemiLight.groundColor.setHex(0x1e1b4b);
+    sunLight.intensity = 2.2;
+    pMat.color.setHex(0xf9a8d4);
   }
 }
 
 document.querySelectorAll('.theme-btn').forEach((btn) => {
   btn.addEventListener('click', () => applyTheme(btn.dataset.mode));
 });
-const savedTheme = localStorage.getItem('sb_theme');
-if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+const savedTheme = localStorage.getItem('sb_mc_theme');
+if (savedTheme === 'daylight' || savedTheme === 'twilight') applyTheme(savedTheme);
 
 // ============================================================================
 // 5. BEFORE/AFTER SHADER COMPARISON SLIDER
