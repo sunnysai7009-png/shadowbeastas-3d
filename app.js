@@ -539,14 +539,16 @@ function applyTheme(mode) {
   });
   if (mode === 'light') {
     bgUniforms.uLightMode.value = 1.0;
-    scene.background.setHex(0xf4f2ed);
-    scene.fog.color.setHex(0xf4f2ed);
-    envScene.background.setHex(0xe4e0d8);
+    scene.background.setHex(0xd1ccc0);
+    scene.fog.color.setHex(0xd1ccc0);
+    envScene.background.setHex(0xc2bdb0);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    inkMat.color.setHex(0x18181b);
-    pMat.uniforms.uColor.value.setHex(0x18181b);
+    inkMat.color.setHex(0x272522);
+    pMat.uniforms.uColor.value.setHex(0x292524);
+    keyLight.intensity = 1.8;
+    hemiLight.intensity = 0.85;
   } else {
     bgUniforms.uLightMode.value = 0.0;
     scene.background.setHex(0x070709);
