@@ -265,6 +265,23 @@ main { position: relative; z-index: 2; }
   padding-bottom: 8px; border-bottom: 1px dashed var(--border);
 }
 .card-desc { font-size: 0.89rem; color: var(--muted); line-height: 1.58; flex: 1; }
+.card-slots {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 2px;
+}
+.card-slot-btn {
+  position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden;
+  border: 1px solid var(--border); background: #09090c; padding: 0; cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.card-slot-btn:hover { transform: translateY(-2px); border-color: var(--border-bright); }
+.card-slot-btn.active { border-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
+.card-slot-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-slot-btn span {
+  position: absolute; left: 2px; right: 2px; bottom: 2px;
+  font-family: var(--font-mono); font-size: 0.52rem; font-weight: 600; color: #fff;
+  background: rgba(7, 7, 9, 0.84); border-radius: 3px; padding: 1px 2px; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .card-actions .btn { flex: 1; justify-content: center; font-size: 0.78rem; padding: 10px 12px; border-radius: 8px; }
 
@@ -312,6 +329,24 @@ main { position: relative; z-index: 2; }
   width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #09090b;
   display: grid; place-items: center; font-weight: 700; font-size: 0.9rem; pointer-events: none;
   box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+}
+.vm-photo-slots {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px;
+  padding: 12px 14px; background: rgba(9, 9, 12, 0.85); border-bottom: 1px solid var(--border);
+}
+.vm-slot {
+  position: relative; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden;
+  border: 1.5px solid var(--border); background: #09090c; cursor: pointer; padding: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.vm-slot:hover { transform: translateY(-2px); border-color: var(--border-bright); }
+.vm-slot.active { border-color: #ef4444; box-shadow: 0 0 14px rgba(239, 68, 68, 0.45); }
+.vm-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vm-slot span {
+  position: absolute; left: 4px; right: 4px; bottom: 4px;
+  padding: 2px 5px; border-radius: 4px; background: rgba(7, 7, 9, 0.84);
+  font-family: var(--font-mono); font-size: 0.6rem; font-weight: 600; color: #fafafa;
+  text-align: center; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .vm-body { padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 14px; }
 .vm-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }

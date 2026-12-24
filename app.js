@@ -650,19 +650,41 @@ function renderVault() {
   grid.innerHTML = filtered.map((it) => {
     const slug = itemSlug(it);
     const dlCount = liveDownloads[slug] || 0;
+    const presetKey = Object.keys(SHADER_PRESETS).find((k) => slug.includes(k)) || 'eclipse';
+    const preset = SHADER_PRESETS[presetKey];
+    const mediaHtml = it.img
+      ? `<img src="${it.img}" alt="${it.title}" loading="lazy" />`
+      : it.type === 'shader'
+        ? `<img src="./assets/compare_eclipse.jpg" alt="${it.title}" loading="lazy" style="filter:${preset.filter}" />`
+        : `<div class="shader-banner" style="background:${it.grad}">${it.title}</div>`;
+    const cardPreviewSrc = it.img || (it.type === 'shader' ? './assets/compare_eclipse.jpg' : null);
+    const cardVanillaSrc = it.img || './assets/compare_vanilla.jpg';
+    const cardSlotsHtml = cardPreviewSrc
+      ? `<div class="card-slots">
+          <button class="card-slot-btn" type="button" data-slug="${slug}" data-slot="vanilla" title="Vanilla 26.3">
+            <img src="${cardVanillaSrc}" alt="Vanilla" loading="lazy" style="filter:saturate(0.55) contrast(0.84) brightness(0.92)" />
+            <span>VANILLA</span>
+          </button>` +
+          ['eclipse', 'bsl', 'bliss', 'solas'].map((k, idx) => {
+            const p = SHADER_PRESETS[k];
+            return `<button class="card-slot-btn${idx === 0 ? ' active' : ''}" type="button" data-slug="${slug}" data-slot="${k}" title="${p.badge}">
+              <img src="${cardPreviewSrc}" alt="${p.label}" loading="lazy" style="filter:${p.filter}" />
+              <span>${p.label.toUpperCase()}</span>
+            </button>`;
+          }).join('') +
+        `</div>`
+      : '';
     return `
     <article class="card" data-slug="${slug}">
       <div class="card-media">
-        ${it.img
-          ? `<img src="${it.img}" alt="${it.title}" loading="lazy" />`
-          : `<div class="shader-banner" style="background:${it.grad}">${it.title}</div>`
-        }
+        ${mediaHtml}
         <span class="card-pill">${it.badge}</span>
       </div>
       <div class="card-body">
         <h3 class="card-title">${it.title}</h3>
         <div class="card-meta">${it.meta}${dlCount > 0 ? ` · ${dlCount} DL` : ''}</div>
         <p class="card-desc">${it.desc}</p>
+        ${cardSlotsHtml}
         <div class="card-actions">
           <button class="btn open-detail-btn" type="button" data-slug="${slug}">VIEW DETAILS</button>
           <a class="btn btn-primary dl-track-btn" data-slug="${slug}" data-type="${it.type}" href="${it.url}" ${it.type === 'map' ? 'download' : 'target="_blank" rel="noopener"'}>
@@ -686,10 +708,32 @@ function renderVault() {
     });
   });
 
+  // Per-card inline shader photo slot click -> updates card preview image live
+  document.querySelectorAll('.card-slot-btn').forEach((slotBtn) => {
+    slotBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = slotBtn.closest('.card');
+      const cardImg = card?.querySelector('.card-media img');
+      const item = VAULT_ITEMS.find((x) => itemSlug(x) === slotBtn.dataset.slug);
+      if (!cardImg || !item) return;
+      card.querySelectorAll('.card-slot-btn').forEach((b) => b.classList.remove('active'));
+      slotBtn.classList.add('active');
+      const key = slotBtn.dataset.slot;
+      if (key === 'vanilla') {
+        cardImg.src = item.img || './assets/compare_vanilla.jpg';
+        cardImg.style.filter = 'saturate(0.55) contrast(0.84) brightness(0.92)';
+      } else {
+        const p = SHADER_PRESETS[key];
+        cardImg.src = item.img || './assets/compare_eclipse.jpg';
+        cardImg.style.filter = p.filter;
+      }
+    });
+  });
+
   // Card click -> Open Detail Interface Modal (photo, description, /tp & download link)
   document.querySelectorAll('.card').forEach((card) => {
     card.addEventListener('click', (e) => {
-      if (e.target.closest('a, .copy-cmd-btn')) return;
+      if (e.target.closest('a, .copy-cmd-btn, .card-slot-btn')) return;
       const slug = card.dataset.slug;
       const item = VAULT_ITEMS.find((x) => itemSlug(x) === slug);
       if (item) openVaultModal(item);
@@ -712,12 +756,15 @@ function openVaultModal(it) {
   const dlCount = liveDownloads[slug] || 0;
   const mediaWrap = document.getElementById('vm-media');
 
-  if (it.img) {
+  const previewSrc = it.img || (it.type === 'shader' ? './assets/compare_eclipse.jpg' : null);
+  const vanillaSrc = it.img ? it.img : './assets/compare_vanilla.jpg';
+
+  if (previewSrc) {
     mediaWrap.innerHTML = `
       <div class="vm-compare-box" id="vm-compare-box">
-        <img src="${it.img}" alt="${it.title}" id="vm-shader-img" />
+        <img src="${previewSrc}" alt="${it.title}" id="vm-shader-img" />
         <div class="compare-tint" id="vm-tint"></div>
-        <img src="${it.img}" alt="${it.title} Vanilla" class="vm-compare-top" id="vm-compare-top" />
+        <img src="${vanillaSrc}" alt="${it.title} Vanilla" class="vm-compare-top" id="vm-compare-top" />
         <div class="vm-compare-line" id="vm-compare-line"></div>
         <div class="vm-compare-handle" id="vm-compare-handle">⇄</div>
         <span class="compare-badge left">VANILLA 26.3</span>
@@ -743,34 +790,53 @@ function openVaultModal(it) {
     mediaWrap.innerHTML = `<div class="shader-banner" style="background:${it.grad}">${it.title}</div>`;
   }
 
-  // Inject per-card shader selector bar inside modal if map has preview photo
-  let bar = document.getElementById('vm-shader-bar');
-  if (!bar) {
-    bar = document.createElement('div');
-    bar.id = 'vm-shader-bar';
-    bar.className = 'vm-shader-bar';
-    mediaWrap.insertAdjacentElement('afterend', bar);
+  // Separate Photo Slots Strip for Each Shader inside the Card Modal
+  let slotsWrap = document.getElementById('vm-photo-slots');
+  if (!slotsWrap) {
+    slotsWrap = document.createElement('div');
+    slotsWrap.id = 'vm-photo-slots';
+    slotsWrap.className = 'vm-photo-slots';
+    mediaWrap.insertAdjacentElement('afterend', slotsWrap);
   }
-  if (it.img) {
-    bar.style.display = 'flex';
-    bar.innerHTML = `<span>COMPARE SHADER:</span>` + ['eclipse', 'bsl', 'complementary', 'bliss', 'solas'].map((k, idx) =>
-      `<button class="tab-btn${idx === 0 ? ' active' : ''}" type="button" data-shader="${k}">${SHADER_PRESETS[k].label.toUpperCase()}</button>`
-    ).join('');
-    bar.querySelectorAll('.tab-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        bar.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active');
-        const p = SHADER_PRESETS[b.dataset.shader];
+  if (previewSrc) {
+    slotsWrap.style.display = 'grid';
+    const slotKeys = ['eclipse', 'bsl', 'complementary', 'bliss', 'dercode', 'solas', 'photon'];
+    slotsWrap.innerHTML = `
+      <button class="vm-slot" type="button" data-slot="vanilla" title="Vanilla 26.3">
+        <img src="${vanillaSrc}" alt="Vanilla" style="filter:saturate(0.55) contrast(0.84) brightness(0.92)" />
+        <span>VANILLA</span>
+      </button>` +
+      slotKeys.map((k, idx) => {
+        const p = SHADER_PRESETS[k];
+        return `
+        <button class="vm-slot${idx === 0 ? ' active' : ''}" type="button" data-slot="${k}" title="${p.badge}">
+          <img src="${previewSrc}" alt="${p.label}" style="filter:${p.filter}" />
+          <span>${p.label.toUpperCase()}</span>
+        </button>`;
+      }).join('');
+
+    slotsWrap.querySelectorAll('.vm-slot').forEach((slotBtn) => {
+      slotBtn.addEventListener('click', () => {
+        slotsWrap.querySelectorAll('.vm-slot').forEach((x) => x.classList.remove('active'));
+        slotBtn.classList.add('active');
+        const key = slotBtn.dataset.slot;
         const img = document.getElementById('vm-shader-img');
         const tint = document.getElementById('vm-tint');
         const badge = document.getElementById('vm-right-badge');
-        if (img) img.style.filter = p.filter;
-        if (tint) { tint.style.background = p.tint; tint.style.opacity = p.opacity; }
-        if (badge) badge.textContent = p.badge;
+        if (key === 'vanilla') {
+          if (img) { img.src = vanillaSrc; img.style.filter = 'saturate(0.55) contrast(0.84) brightness(0.92)'; }
+          if (tint) tint.style.opacity = 0;
+          if (badge) badge.textContent = 'VANILLA 26.3';
+        } else {
+          const p = SHADER_PRESETS[key];
+          if (img) { img.src = previewSrc; img.style.filter = p.filter; }
+          if (tint) { tint.style.background = p.tint; tint.style.opacity = p.opacity; }
+          if (badge) badge.textContent = p.badge;
+        }
       });
     });
   } else {
-    bar.style.display = 'none';
+    slotsWrap.style.display = 'none';
   }
   document.getElementById('vm-badge').textContent = it.badge;
   document.getElementById('vm-meta').textContent = `${it.meta}${dlCount > 0 ? ` · ${dlCount} DL` : ''}`;
