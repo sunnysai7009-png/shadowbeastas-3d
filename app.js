@@ -415,71 +415,24 @@ monument.add(katanaL, katanaR);
 
 // Flowing 3D Sumi-e Ink & Silver Ribbons (inspired by windswept ponytail & cloak)
 const ribbons = [];
-for (let i = 0; i < 4; i++) {
+for (let i = 0; i < 3; i++) {
   const pts = [];
-  const rad = 2.85 + i * 0.44;
-  for (let s = 0; s <= 44; s++) {
-    const a = (s / 44) * Math.PI * 1.55 + i * 1.65;
+  const rad = 2.95 + i * 0.45;
+  for (let s = 0; s <= 40; s++) {
+    const a = (s / 40) * Math.PI * 1.45 + i * 2.1;
     pts.push(new THREE.Vector3(
       Math.cos(a) * rad,
-      Math.sin(a * 1.5) * 1.15 + (i - 1.5) * 0.55,
+      Math.sin(a * 1.5) * 1.1 + (i - 1) * 0.65,
       Math.sin(a) * rad * 0.65
     ));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const matChoice = i === 1 ? silverMat : (i === 3 ? crimsonSealMat : inkMat);
   const rib = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 96, 0.045 - i * 0.007, 12, false),
-    matChoice
+    new THREE.TubeGeometry(curve, 96, 0.045 - i * 0.008, 12, false),
+    i === 1 ? silverMat : inkMat
   );
   monument.add(rib);
   ribbons.push(rib);
-}
-
-// Smooth 3D Obsidian & Crimson Torii Silhouette Framing Background
-const toriiBg = new THREE.Group();
-toriiBg.position.set(0, -1.2, -3.2);
-const pillarGeo = new THREE.CylinderGeometry(0.16, 0.22, 6.2, 32);
-const pLeft = new THREE.Mesh(pillarGeo, inkMat); pLeft.position.set(-3.1, 1.4, 0);
-const pRight = new THREE.Mesh(pillarGeo, inkMat); pRight.position.set(3.1, 1.4, 0);
-const kasagiCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-4.4, 4.75, 0),
-  new THREE.Vector3(-1.8, 4.45, 0),
-  new THREE.Vector3(0, 4.38, 0),
-  new THREE.Vector3(1.8, 4.45, 0),
-  new THREE.Vector3(4.4, 4.75, 0),
-]);
-const kasagi = new THREE.Mesh(new THREE.TubeGeometry(kasagiCurve, 64, 0.18, 16, false), crimsonSealMat);
-const nuki = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 6.8, 24), inkMat);
-nuki.rotation.z = Math.PI / 2;
-nuki.position.set(0, 3.55, 0);
-toriiBg.add(pLeft, pRight, kasagi, nuki);
-monument.add(toriiBg);
-
-// Tumbling Smooth 3D Crimson Maple / Sakura Petals
-const petals = [];
-const petalShape = new THREE.Shape();
-petalShape.moveTo(0, 0);
-petalShape.bezierCurveTo(0.12, 0.12, 0.14, 0.30, 0, 0.38);
-petalShape.bezierCurveTo(-0.14, 0.30, -0.12, 0.12, 0, 0);
-const petalGeo = new THREE.ShapeGeometry(petalShape, 12);
-const petalMat = new THREE.MeshStandardMaterial({
-  color: 0xef4444,
-  emissive: 0x7f1d1d,
-  emissiveIntensity: 0.45,
-  roughness: 0.4,
-  side: THREE.DoubleSide,
-});
-for (let i = 0; i < 28; i++) {
-  const pm = new THREE.Mesh(petalGeo, petalMat);
-  pm.position.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8);
-  pm.userData = {
-    spdY: 0.35 + Math.random() * 0.45,
-    spdX: 0.25 + Math.random() * 0.35,
-    phase: Math.random() * Math.PI * 2,
-  };
-  monument.add(pm);
-  petals.push(pm);
 }
 
 // 3. Ink-Splatter & Ash Motes
@@ -558,18 +511,6 @@ function animate3D() {
   ribbons.forEach((r, idx) => {
     r.rotation.y = t * (0.22 + idx * 0.08) * (idx % 2 === 0 ? 1 : -1);
     r.rotation.z = Math.sin(t * 0.5 + idx) * 0.18;
-  });
-
-  toriiBg.rotation.y = Math.sin(t * 0.25) * 0.08 - normX * 0.08;
-  petals.forEach((pm) => {
-    pm.position.y -= pm.userData.spdY * 0.016;
-    pm.position.x += Math.sin(t * 1.2 + pm.userData.phase) * pm.userData.spdX * 0.012;
-    pm.rotation.x = t * 1.1 + pm.userData.phase;
-    pm.rotation.y = t * 0.8 + pm.userData.phase;
-    if (pm.position.y < -5.2) {
-      pm.position.y = 5.2;
-      pm.position.x = (Math.random() - 0.5) * 12;
-    }
   });
 
   particles.rotation.y = t * 0.015;

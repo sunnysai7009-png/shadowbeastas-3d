@@ -103,12 +103,11 @@ main { position: relative; z-index: 2; }
 .hero-inner { max-width: 920px; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px;
-  border-radius: 999px; border: 1px solid rgba(220, 38, 38, 0.38); background: var(--surface);
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
   font-family: var(--font-mono); font-size: 0.78rem; color: var(--text);
   letter-spacing: 0.14em; margin-bottom: 24px;
-  box-shadow: 0 0 24px rgba(220, 38, 38, 0.14);
 }
-.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: pulse 1.8s infinite; }
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text); animation: pulse 1.8s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
 
 .hero-title {
