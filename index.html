@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW BEAST // @ShadowbeastAS — 3D Minecraft Worlds, Shaders & Packs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="pre-ring"></div>
+    <div class="pre-count" id="pre-count">000%</div>
+    <div class="pre-sub">INITIALIZING 3D SHADER VAULT</div>
+  </div>
+
+  <!-- Custom Magnetic Cursor -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- Interactive Three.js 3D WebGL Background -->
+  <canvas id="webgl-bg"></canvas>
+  <div class="noise-overlay"></div>
+
+  <!-- Navbar -->
+  <header class="nav">
+    <a href="#top" class="brand mag">
+      <span class="brand-orb"></span>
+      <span>SHADOW BEAST</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#compare" class="mag">SHADER LAB</a>
+      <a href="#vault" class="mag">DOWNLOAD VAULT</a>
+      <a href="#creators" class="mag">CHANNELS</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn mag" id="open-guide-btn">INSTALL GUIDE</button>
+      <a class="btn btn-primary mag" href="https://www.youtube.com/@shadowbeastas" target="_blank" rel="noopener">SUBSCRIBE</a>
+    </div>
+  </header>
+
+  <!-- Floating Dark / White Theme Switcher -->
+  <div class="theme-dock" title="Switch Dark / White Theme">
+    <button class="theme-btn active" data-mode="dark">DARK</button>
+    <button class="theme-btn" data-mode="light">WHITE</button>
+  </div>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="pulse-dot"></span> MINECRAFT JAVA 26.3 · OFFICIAL DOWNLOAD HUB</div>
+        <h1 class="hero-title">
+          BEYOND <span class="grad">VANILLA.</span><br />PURE ATMOSPHERE.
+        </h1>
+        <p class="hero-sub">
+          Download every custom Minecraft <strong>26.3</strong> showcase world, curated shaderpack, and <strong>Patrix</strong> texture pack featured on <strong>@ShadowbeastAS</strong> Reels &amp; Shorts — all in one vault.
+        </p>
+        <div class="hero-cta">
+          <a href="#vault" class="btn btn-primary mag">ENTER DOWNLOAD VAULT ↓</a>
+          <a href="#compare" class="btn mag">TRY LIVE SHADER SLIDER</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num">09</div>
+            <div class="stat-lbl">CUSTOM 26.3 WORLDS</div>
+          </div>
+          <div>
+            <div class="stat-num">10</div>
+            <div class="stat-lbl">TOP SHADERPACKS</div>
+          </div>
+          <div>
+            <div class="stat-num" id="stat-downloads">0</div>
+            <div class="stat-lbl">VAULT DOWNLOADS</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Infinite Marquee -->
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span>THE FALLEN GOD</span><span class="hi">✦</span>
+        <span>FLOODED TORII SEA</span><span class="hi">✦</span>
+        <span>AMETHYST SAKURA</span><span class="hi">✦</span>
+        <span>ECLIPSE SHADERS</span><span class="hi">✦</span>
+        <span>DERCODE 1.8B3</span><span class="hi">✦</span>
+        <span>PATRIX 26.3 32X</span><span class="hi">✦</span>
+        <span>BLISS SHADERS</span><span class="hi">✦</span>
+        <span>THE FALLEN GOD</span><span class="hi">✦</span>
+        <span>FLOODED TORII SEA</span><span class="hi">✦</span>
+        <span>AMETHYST SAKURA</span><span class="hi">✦</span>
+        <span>ECLIPSE SHADERS</span><span class="hi">✦</span>
+        <span>DERCODE 1.8B3</span><span class="hi">✦</span>
+        <span>PATRIX 26.3 32X</span><span class="hi">✦</span>
+        <span>BLISS SHADERS</span><span class="hi">✦</span>
+      </div>
+    </div>
+
+    <!-- Live Before/After Shader Slider -->
+    <section class="section" id="compare">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">// INTERACTIVE SHADER LAB</span>
+          <h2 class="sec-title">Vanilla vs. Eclipse</h2>
+        </div>
+        <p class="sec-desc">Drag across the 3D Starlight Firefly Cloister render to compare raw Minecraft lighting against tuned Eclipse shaders.</p>
+      </div>
+      <div class="compare-box" id="compare-box">
+        <img src="./assets/compare_eclipse.jpg" alt="Eclipse Shader Render" />
+        <img src="./assets/compare_vanilla.jpg" alt="Vanilla Render" class="compare-top" id="compare-top" />
+        <div class="compare-line" id="compare-line"></div>
+        <div class="compare-handle" id="compare-handle">⇄</div>
+        <span class="compare-badge left">VANILLA 26.3</span>
+        <span class="compare-badge right">ECLIPSE SHADERS</span>
+      </div>
+    </section>
+
+    <!-- Download Vault -->
+    <section class="section" id="vault">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">// SHADOW BEAST ARCHIVE</span>
+          <h2 class="sec-title">Maps, Shaders &amp; Packs</h2>
+        </div>
+        <p class="sec-desc">Every world ZIP includes frozen sunset/twilight timing and exact spawn angles ready for Iris + Sodium 26.3.</p>
+      </div>
+
+      <div class="vault-controls">
+        <div class="tabs" id="vault-tabs">
+          <button class="tab-btn active" data-filter="all">ALL ITEMS (21)</button>
+          <button class="tab-btn" data-filter="map">26.3 MAPS (9)</button>
+          <button class="tab-btn" data-filter="shader">SHADERS (10)</button>
+          <button class="tab-btn" data-filter="pack">TEXTURE PACKS (2)</button>
+        </div>
+        <input type="search" class="search-input" id="vault-search" placeholder="Search maps, shaders, packs..." />
+      </div>
+
+      <div class="vault-grid" id="vault-grid"></div>
+    </section>
+
+    <!-- Follower Map & Shader Request Section (Connected to /api/request) -->
+    <section class="section" id="request">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">// COMMUNITY REQUESTS</span>
+          <h2 class="sec-title">Request a Map or Shader</h2>
+        </div>
+        <p class="sec-desc">Want a custom Minecraft 26.3 build or shader comparison featured in the next Reel &amp; Short? Drop your idea below.</p>
+      </div>
+      <form class="req-form" id="req-form">
+        <div class="req-row">
+          <input type="text" id="req-handle" placeholder="Your @YouTube or @Instagram handle (optional)" maxlength="60" />
+          <select id="req-kind">
+            <option value="Map Idea">Map Idea</option>
+            <option value="Shader Comparison">Shader Comparison</option>
+            <option value="Texture Pack">Texture Pack</option>
+          </select>
+        </div>
+        <textarea id="req-idea" rows="3" placeholder="Describe your build idea (e.g. Floating temple above ocean at sunset with glowing purple orb)..." maxlength="500" required></textarea>
+        <button type="submit" class="btn btn-primary" id="req-submit">SEND REQUEST ↗</button>
+      </form>
+    </section>
+
+    <!-- Social / Creator Hub -->
+    <section class="section" id="creators">
+      <div class="sec-head">
+        <div>
+          <span class="sec-tag">// JOIN THE COMMUNITY</span>
+          <h2 class="sec-title">@ShadowbeastAS</h2>
+        </div>
+        <p class="sec-desc">Tag your screenshots and shader comparisons using these worlds on Instagram Reels and YouTube Shorts.</p>
+      </div>
+      <div class="hero-cta">
+        <a href="https://www.youtube.com/@shadowbeastas" target="_blank" rel="noopener" class="btn btn-primary mag">YOUTUBE · @ShadowbeastAS ↗</a>
+        <a href="https://www.instagram.com/shadowbeastas/" target="_blank" rel="noopener" class="btn mag">INSTAGRAM · @shadowbeastas ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 SHADOW BEAST (@ShadowbeastAS) · Built for Minecraft Java 26.3</span>
+    <span>Fabric · Iris · Sodium · Patrix</span>
+  </footer>
+
+  <!-- Install Guide Modal -->
+  <div class="modal" id="guide-modal">
+    <div class="modal-card">
+      <h3>How to Install Maps, Shaders &amp; Packs (26.3)</h3>
+      <ol>
+        <li><strong>Maps:</strong> Download any world <code>.zip</code>, extract the folder, and move it into <code>.minecraft/saves/</code>.</li>
+        <li><strong>Shaders:</strong> Install <strong>Fabric + Sodium + Iris</strong> for 26.3, then drop shader <code>.zip</code> files directly into <code>.minecraft/shaderpacks/</code> (do not unzip).</li>
+        <li><strong>Texture Packs:</strong> Drop <code>Patrix 26.3 (32x)</code> into <code>.minecraft/resourcepacks/</code> and enable it in <em>Options → Resource Packs</em>.</li>
+        <li><strong>Camera Reset:</strong> Press <code>F1</code> to hide the HUD and paste the card's <code>/tp</code> command for the exact Reel/Short angle.</li>
+      </ol>
+      <button class="btn btn-primary" id="close-guide-btn">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- Subscribe Popup (opens after preloader, dismissible anytime) -->
+  <div class="sub-popup" id="sub-popup" role="dialog" aria-modal="false" aria-label="Subscribe to Shadow Beast">
+    <button class="sub-close" id="sub-close-btn" aria-label="Close popup">✕</button>
+    <div class="sub-eyebrow">NEW 26.3 WORLDS &amp; SHADERS</div>
+    <h4>Join @ShadowbeastAS</h4>
+    <p>Subscribe on YouTube &amp; follow on Instagram for daily shader comparisons and free map drops.</p>
+    <div class="sub-actions">
+      <a class="btn btn-primary" href="https://www.youtube.com/@shadowbeastas?sub_confirmation=1" target="_blank" rel="noopener">SUBSCRIBE ON YOUTUBE ↗</a>
+      <a class="btn" href="https://www.instagram.com/shadowbeastas/" target="_blank" rel="noopener">FOLLOW ON INSTAGRAM ↗</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <!-- Libraries + App -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "shadowbeastas-3d",
+  "version": "1.0.0",
+  "description": "Shadow Beast (@ShadowbeastAS) 3D Minecraft 26.3 Maps, Shaders & Texture Pack Hub",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
