@@ -418,71 +418,7 @@ const katanaL = buildKatana(0.58);
 const katanaR = buildKatana(-0.58);
 monument.add(katanaL, katanaR);
 
-// Flowing 3D Sharp Tapered Katana Slash Blades Around Crest
-function buildSharpBladeGeo(curve, segs = 96, maxW = 0.16, maxT = 0.028) {
-  const frames = curve.computeFrenetFrames(segs, false);
-  const positions = [];
-  const indices = [];
-  for (let s = 0; s <= segs; s++) {
-    const u = s / segs;
-    const p = curve.getPointAt(u);
-    const n = frames.normals[s];
-    const b = frames.binormals[s];
-    // Taper to razor-sharp needle points at both ends (peaks near leading edge u ~ 0.72)
-    const taper = Math.sin(Math.pow(u, 0.75) * Math.PI);
-    const w = maxW * taper;
-    const t = maxT * taper;
-    // 4 diamond-blade vertices: outer sharp edge, top spine, inner sharp edge, bottom spine
-    positions.push(
-      p.x + n.x * w, p.y + n.y * w, p.z + n.z * w,
-      p.x + b.x * t, p.y + b.y * t, p.z + b.z * t,
-      p.x - n.x * w, p.y - n.y * w, p.z - n.z * w,
-      p.x - b.x * t, p.y - b.y * t, p.z - b.z * t
-    );
-    if (s < segs) {
-      const a = s * 4;
-      const nxt = (s + 1) * 4;
-      for (let k = 0; k < 4; k++) {
-        const k2 = (k + 1) % 4;
-        indices.push(a + k, nxt + k, nxt + k2, a + k, nxt + k2, a + k2);
-      }
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-const bladeSilverMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf4f4f5,
-  metalness: 1.0,
-  roughness: 0.12,
-  clearcoat: 1.0,
-  clearcoatRoughness: 0.06,
-  envMapIntensity: 2.4,
-  flatShading: true,
-});
-const bladeObsidianMat = new THREE.MeshPhysicalMaterial({
-  color: 0x3f3f46,
-  metalness: 1.0,
-  roughness: 0.16,
-  clearcoat: 1.0,
-  envMapIntensity: 2.2,
-  flatShading: true,
-});
-const bladeCrimsonMat = new THREE.MeshPhysicalMaterial({
-  color: 0xef4444,
-  metalness: 0.92,
-  roughness: 0.16,
-  clearcoat: 1.0,
-  emissive: 0x7f1d1d,
-  emissiveIntensity: 0.35,
-  envMapIntensity: 2.1,
-  flatShading: true,
-});
-
+// Flowing 3D Sumi-e Ink & Silver Ribbons (inspired by windswept ponytail & cloak)
 const ribbons = [];
 for (let i = 0; i < 3; i++) {
   const pts = [];
@@ -496,11 +432,9 @@ for (let i = 0; i < 3; i++) {
     ));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const geo = buildSharpBladeGeo(curve, 96, 0.21 - i * 0.02, 0.065 - i * 0.008).toNonIndexed();
-  geo.computeVertexNormals();
   const rib = new THREE.Mesh(
-    geo,
-    i === 1 ? bladeSilverMat : (i === 2 ? bladeCrimsonMat : bladeObsidianMat)
+    new THREE.TubeGeometry(curve, 96, 0.045 - i * 0.008, 12, false),
+    i === 1 ? silverMat : inkMat
   );
   monument.add(rib);
   ribbons.push(rib);
