@@ -440,14 +440,31 @@ for (let i = 0; i < 3; i++) {
   ribbons.push(rib);
 }
 
-// 3. Ink-Splatter & Ash Motes
-const pCount = 220;
+// Orbiting Crimson & Silver Diamond Shards Around Crest
+const crestShards = [];
+const shardGeo = new THREE.OctahedronGeometry(0.11, 0);
+for (let i = 0; i < 10; i++) {
+  const s = new THREE.Mesh(shardGeo, i % 2 === 0 ? crimsonSealMat : silverMat);
+  s.userData = {
+    ang: (i / 10) * Math.PI * 2,
+    rad: 2.8 + (i % 3) * 0.42,
+    spd: 0.35 + (i % 3) * 0.12,
+    tilt: (i % 2 === 0 ? 1 : -1) * 0.45,
+  };
+  monument.add(s);
+  crestShards.push(s);
+}
+
+// 3. Spiraling Ember & Silver Stardust Around Crest
+const pCount = 260;
 const pPos = new Float32Array(pCount * 3);
 const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 36;
-  pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
-  pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+  const a = (i / pCount) * Math.PI * 8;
+  const r = 2.4 + Math.random() * 2.8;
+  pPos[i * 3] = Math.cos(a) * r;
+  pPos[i * 3 + 1] = (Math.random() - 0.5) * 6.5;
+  pPos[i * 3 + 2] = Math.sin(a) * r * 0.7;
   pPhase[i] = Math.random() * Math.PI * 2;
 }
 const pGeo = new THREE.BufferGeometry();
@@ -456,34 +473,43 @@ pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhase, 1));
 const pMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
-  uniforms: { uTime: bgUniforms.uTime, uColor: { value: new THREE.Color(0xe4e4e7) } },
+  blending: THREE.AdditiveBlending,
+  uniforms: { uTime: bgUniforms.uTime, uColor: { value: new THREE.Color(0xf4f4f5) } },
   vertexShader: `
     attribute float aPhase;
     uniform float uTime;
     varying float vAlpha;
+    varying float vTint;
     void main() {
+      float ang = uTime * 0.32 + aPhase;
       vec3 pos = position;
-      pos.x += mod(uTime * 0.45 + aPhase * 3.0, 24.0) - 12.0;
-      pos.y += sin(uTime * 0.6 + aPhase) * 0.5;
+      float rx = pos.x * cos(ang * 0.35) - pos.z * sin(ang * 0.35);
+      float rz = pos.x * sin(ang * 0.35) + pos.z * cos(ang * 0.35);
+      pos.x = rx;
+      pos.z = rz;
+      pos.y = mod(pos.y + uTime * 0.42 + aPhase, 6.8) - 3.4;
       vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-      gl_PointSize = clamp(18.0 / -mv.z, 2.0, 7.0);
-      vAlpha = 0.35 + 0.55 * sin(uTime * 1.4 + aPhase * 4.0);
+      gl_PointSize = clamp(24.0 / -mv.z, 2.5, 8.5);
+      vAlpha = (0.35 + 0.65 * sin(uTime * 1.8 + aPhase * 3.0)) * (1.0 - abs(pos.y) / 3.6);
+      vTint = fract(aPhase * 1.618);
       gl_Position = projectionMatrix * mv;
     }
   `,
   fragmentShader: `
     uniform vec3 uColor;
     varying float vAlpha;
+    varying float vTint;
     void main() {
       float d = length(gl_PointCoord - vec2(0.5));
       if (d > 0.5) discard;
-      float soft = pow(1.0 - d * 2.0, 2.0);
-      gl_FragColor = vec4(uColor, soft * vAlpha * 0.72);
+      float soft = pow(1.0 - d * 2.0, 2.2);
+      vec3 ember = mix(uColor, vec3(0.94, 0.27, 0.27), step(0.68, vTint));
+      gl_FragColor = vec4(ember, soft * max(vAlpha, 0.0) * 0.85);
     }
   `,
 });
 const particles = new THREE.Points(pGeo, pMat);
-scene.add(particles);
+monument.add(particles);
 
 let normX = 0, normY = 0, scrollRatio = 0;
 window.addEventListener('mousemove', (e) => {
@@ -520,7 +546,14 @@ function animate3D() {
     r.rotation.z = Math.sin(t * 0.5 + idx) * 0.18;
   });
 
-  particles.rotation.y = t * 0.015;
+  crestShards.forEach((s) => {
+    const a = s.userData.ang + t * s.userData.spd;
+    s.position.set(Math.cos(a) * s.userData.rad, Math.sin(a) * s.userData.rad * s.userData.tilt, Math.sin(a) * s.userData.rad * 0.55);
+    s.rotation.y = t * 1.8;
+    s.rotation.x = t * 1.2;
+  });
+
+  particles.rotation.y = t * 0.08;
   camera.position.x += (normX * 1.1 - camera.position.x) * 0.045;
   camera.position.y += (0.4 + normY * 0.7 - scrollRatio * 2.4 - camera.position.y) * 0.045;
   camera.lookAt(0, -scrollRatio * 1.4, 0);
