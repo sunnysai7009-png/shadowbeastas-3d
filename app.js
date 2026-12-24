@@ -257,7 +257,7 @@ gsap.registerPlugin(ScrollTrigger);
 function bindCursorTargets() {}
 
 // ============================================================================
-// 4. CRIMSON OBSIDIAN CALDERA (3D FLOWING SHADER TERRAIN + FLOATING OBELISKS)
+// 4. ECLIPSE RIM-LIGHT SHADER STUDIO (3D SOLAR ECLIPSE + GLSL CORONA + BLOOM)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -267,136 +267,201 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x070406);
-scene.fog = new THREE.FogExp2(0x070406, 0.024);
+scene.background = new THREE.Color(0x05070e);
+scene.fog = new THREE.FogExp2(0x05070e, 0.020);
 
-const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
 const isMobile = () => window.innerWidth <= 760;
-camera.position.set(0, 4.2, isMobile() ? 20.0 : 16.0);
+camera.position.set(0, 0.5, isMobile() ? 18.0 : 15.0);
 
-// Lighting
-const hemiLight = new THREE.HemisphereLight(0xf97316, 0x14060a, 0.9);
+// Post-Processing Pipeline (Eclipse Shader Bloom)
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.55,
+  0.60,
+  0.72
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+// Procedural PMREM Studio Reflections
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0x070a14);
+const stripGeo = new THREE.PlaneGeometry(18, 4);
+const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide }));
+s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
+const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
+const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
+s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
+envScene.add(s1, s2, s3);
+let envRT = pmrem.fromScene(envScene, 0.04);
+scene.environment = envRT.texture;
+
+// Rim & Key Lighting
+const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x090d16, 0.9);
 const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
-keyLight.position.set(8, 12, 6);
-const crimsonGlow = new THREE.PointLight(0xef4444, 48, 45);
-crimsonGlow.position.set(4, 2, -2);
-const emberGlow = new THREE.PointLight(0xf97316, 36, 40);
-emberGlow.position.set(-5, 3, 4);
-scene.add(hemiLight, keyLight, crimsonGlow, emberGlow);
+keyLight.position.set(6, 8, 9);
+const rimAmber = new THREE.PointLight(0xf59e0b, 48, 42);
+rimAmber.position.set(4.5, 1.5, -3.5);
+const rimCyan = new THREE.PointLight(0x38bdf8, 34, 38);
+rimCyan.position.set(-6, -3, 4);
+scene.add(hemiLight, keyLight, rimAmber, rimCyan);
 
-// 1. Custom GLSL 3D Sculpted Flowing Obsidian & Magma Terrain
-const terrainUniforms = {
+// 1. Monument Placement (framed to the right on desktop so hero text stays razor-sharp)
+const monument = new THREE.Group();
+const updateMonumentPlacement = () => {
+  monument.position.set(window.innerWidth > 900 ? 4.4 : 0, isMobile() ? 0.45 : 0.1, 0);
+  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
+  camera.position.z = isMobile() ? 18.0 : 15.0;
+};
+updateMonumentPlacement();
+scene.add(monument);
+
+// Smooth Dark Obsidian Moon Sphere (Eclipsing Core)
+const obsidianMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0b0f1c,
+  metalness: 0.92,
+  roughness: 0.16,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.08,
+  envMapIntensity: 1.5,
+});
+const moonSphere = new THREE.Mesh(new THREE.SphereGeometry(2.25, 64, 64), obsidianMat);
+monument.add(moonSphere);
+
+// 2. Custom GLSL Solar Eclipse Corona Shader Behind Sphere
+const coronaUniforms = {
   uTime: { value: 0 },
-  uMouse: { value: new THREE.Vector2(0, 0) },
   uLightMode: { value: 0 },
 };
-
-const terrainMat = new THREE.ShaderMaterial({
-  uniforms: terrainUniforms,
-  side: THREE.DoubleSide,
+const coronaMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: coronaUniforms,
   vertexShader: `
-    uniform float uTime;
-    uniform vec2 uMouse;
-    varying float vHeight;
-    varying vec3 vWorldPos;
-
-    float waveH(vec2 p) {
-      float w1 = sin(p.x * 0.24 + uTime * 0.55 + uMouse.x * 0.8) * 1.35;
-      float w2 = cos(p.y * 0.28 - uTime * 0.45 + uMouse.y * 0.6) * 1.15;
-      float w3 = sin((p.x + p.y) * 0.42 + uTime * 0.7) * 0.55;
-      return w1 + w2 + w3;
-    }
-
+    varying vec2 vUv;
     void main() {
-      vec3 pos = position;
-      float h = waveH(pos.xy);
-      pos.z += h;
-      vHeight = h;
-      vec4 wp = modelMatrix * vec4(pos, 1.0);
-      vWorldPos = wp.xyz;
-      gl_Position = projectionMatrix * viewMatrix * wp;
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
   fragmentShader: `
+    uniform float uTime;
     uniform float uLightMode;
-    varying float vHeight;
-    varying vec3 vWorldPos;
+    varying vec2 vUv;
+
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p); vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
 
     void main() {
-      float crest = smoothstep(-2.4, 2.4, vHeight);
-      // Smooth obsidian peaks with glowing molten crimson-amber valleys (zero jagged contour lines)
-      vec3 valleyCol = mix(vec3(0.95, 0.18, 0.08), vec3(0.98, 0.55, 0.12), smoothstep(-2.5, -0.4, vHeight));
-      vec3 peakCol = mix(vec3(0.06, 0.035, 0.055), vec3(0.88, 0.85, 0.86), uLightMode);
-      vec3 col = mix(valleyCol * 1.25, peakCol, smoothstep(0.12, 0.78, crest));
+      vec2 uv = vUv * 2.0 - 1.0;
+      float r = length(uv);
+      float ang = atan(uv.y, uv.x);
 
-      float distFade = 1.0 - smoothstep(16.0, 40.0, length(vWorldPos.xz));
-      vec3 bg = mix(vec3(0.027, 0.015, 0.023), vec3(1.0, 0.98, 0.97), uLightMode);
-      col = mix(bg, col, distFade);
-      gl_FragColor = vec4(col, 1.0);
+      // Sharp glowing eclipse rim around r = 0.43
+      float rim = exp(-abs(r - 0.43) * 18.0);
+      float outerHalo = exp(-max(r - 0.43, 0.0) * 4.5) * step(0.41, r);
+      float plasma = noise(vec2(ang * 3.0 + uTime * 0.35, r * 6.0 - uTime * 0.5));
+      float rays = 0.75 + 0.25 * sin(ang * 8.0 + uTime * 0.7 + plasma * 3.0);
+
+      vec3 goldCol = vec3(1.0, 0.68, 0.16);
+      vec3 cyanCol = vec3(0.22, 0.74, 0.98);
+      vec3 col = mix(goldCol, cyanCol, 0.22 + 0.22 * sin(ang * 2.0 - uTime * 0.4));
+
+      float alpha = (rim * 1.1 + outerHalo * 0.65 * rays) * (1.0 - smoothstep(0.75, 1.0, r));
+      alpha *= mix(1.0, 0.65, uLightMode);
+      gl_FragColor = vec4(col * (1.2 + rim * 0.8), alpha);
     }
   `,
 });
+const coronaPlane = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), coronaMat);
+coronaPlane.position.z = -0.35;
+monument.add(coronaPlane);
 
-const terrainMesh = new THREE.Mesh(new THREE.PlaneGeometry(72, 54, 128, 96), terrainMat);
-terrainMesh.rotation.x = -Math.PI / 2.05;
-terrainMesh.position.set(0, -2.6, -4);
-scene.add(terrainMesh);
-
-// 2. Floating Hexagonal Obsidian Monoliths with Glowing Crimson Cores
-const monolithGroup = new THREE.Group();
-const updatePlacement = () => {
-  monolithGroup.position.set(window.innerWidth > 900 ? 4.2 : 0, 0, 0);
-  monolithGroup.scale.setScalar(isMobile() ? 0.68 : 1.0);
-  camera.position.z = isMobile() ? 20.0 : 16.0;
-};
-updatePlacement();
-scene.add(monolithGroup);
-
-const obsidianMat = new THREE.MeshPhysicalMaterial({
-  color: 0x160c10,
-  metalness: 0.88,
-  roughness: 0.22,
-  clearcoat: 0.9,
+// 3. Sleek Tilted Gold & Titanium Gyroscope Rings
+const goldRingMat = new THREE.MeshPhysicalMaterial({
+  color: 0xfbbf24,
+  metalness: 0.94,
+  roughness: 0.16,
+  emissive: 0x78350f,
+  emissiveIntensity: 0.35,
+  envMapIntensity: 1.6,
 });
-const magmaMat = new THREE.MeshStandardMaterial({
-  color: 0xf97316,
-  emissive: 0xef4444,
-  emissiveIntensity: 2.6,
-  roughness: 0.2,
+const cyanRingMat = new THREE.MeshPhysicalMaterial({
+  color: 0x38bdf8,
+  metalness: 0.9,
+  roughness: 0.18,
+  emissive: 0x0284c7,
+  emissiveIntensity: 0.45,
 });
 
-const obelisks = [];
-const obeliskSpecs = [
-  { x: 0.0, y: 1.3, z: 0.0, rTop: 0.45, rBot: 0.72, h: 4.4, spd: 0.9 },
-  { x: -2.2, y: 0.5, z: 1.4, rTop: 0.30, rBot: 0.48, h: 3.0, spd: 1.2 },
-  { x: 2.3, y: 0.8, z: -1.2, rTop: 0.32, rBot: 0.52, h: 3.4, spd: 1.05 },
-  { x: 1.1, y: 2.1, z: -2.6, rTop: 0.22, rBot: 0.38, h: 2.6, spd: 1.35 },
-  { x: -1.4, y: 1.8, z: -2.2, rTop: 0.24, rBot: 0.40, h: 2.8, spd: 1.15 },
-];
-obeliskSpecs.forEach((sp, idx) => {
-  const g = new THREE.Group();
-  g.position.set(sp.x, sp.y, sp.z);
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop, sp.rBot, sp.h, 36), obsidianMat);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop * 1.03, sp.rBot * 1.03, sp.h * 0.16, 36), magmaMat);
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(sp.rTop, 0.75, 36), obsidianMat);
-  cap.position.y = sp.h * 0.5 + 0.375;
-  const baseTip = new THREE.Mesh(new THREE.ConeGeometry(sp.rBot, 0.85, 36), obsidianMat);
-  baseTip.rotation.x = Math.PI;
-  baseTip.position.y = -sp.h * 0.5 - 0.425;
-  g.add(body, core, cap, baseTip);
-  g.userData = { baseY: sp.y, spd: sp.spd, phase: idx * 1.3 };
-  monolithGroup.add(g);
-  obelisks.push(g);
-});
+const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.055, 20, 120), goldRingMat);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.035, 20, 120), cyanRingMat);
+const ring3 = new THREE.Mesh(new THREE.TorusGeometry(4.45, 0.025, 16, 120), obsidianMat);
+ring1.rotation.set(0.65, 0.25, 0);
+ring2.rotation.set(-0.55, 0.75, 0.35);
+ring3.rotation.set(1.15, -0.35, 0.15);
+monument.add(ring1, ring2, ring3);
 
-// 3. Rising Ember Sparks
-const pCount = 240;
+// 3b. 12 Orbiting Obsidian & Gold Diamond Shards
+const eclipseShards = [];
+const shardGeo = new THREE.OctahedronGeometry(0.16, 0);
+for (let i = 0; i < 12; i++) {
+  const s = new THREE.Mesh(shardGeo, i % 2 === 0 ? goldRingMat : cyanRingMat);
+  s.userData = { ang: (i / 12) * Math.PI * 2, rad: 3.55 + (i % 3) * 0.45, spd: 0.25 + (i % 3) * 0.08, tilt: (i % 2 === 0 ? 1 : -1) * 0.4 };
+  monument.add(s);
+  eclipseShards.push(s);
+}
+
+// 4. Deepened Volumetric Rim-Light Shafts Behind Eclipse
+const shaftMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  side: THREE.DoubleSide,
+  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xf59e0b) } },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    void main() {
+      float edge = sin(vUv.x * 3.14159);
+      float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.35, vUv.y);
+      float pulse = 0.72 + 0.28 * sin(uTime * 1.3 + vUv.x * 4.5);
+      vec3 c = mix(uColor, vec3(0.22, 0.74, 0.98), vUv.y * 0.35);
+      gl_FragColor = vec4(c, edge * edge * fade * pulse * 0.19);
+    }
+  `,
+});
+for (let i = 0; i < 5; i++) {
+  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 18), shaftMat);
+  shaft.position.set(-2.4 + i * 1.2, 1.2, -1.9);
+  shaft.rotation.z = -0.42 + i * 0.21;
+  monument.add(shaft);
+}
+
+// 5. Sparse Soft-Glow Solar Embers (no harsh square dots)
+const pCount = 200;
 const pPos = new Float32Array(pCount * 3);
 const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 38;
-  pPos[i * 3 + 1] = Math.random() * 14 - 3;
-  pPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+  pPos[i * 3] = (Math.random() - 0.5) * 34;
+  pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
   pPhase[i] = Math.random() * Math.PI * 2;
 }
 const pGeo = new THREE.BufferGeometry();
@@ -406,18 +471,18 @@ const pMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
-  uniforms: { uTime: terrainUniforms.uTime, uColor: { value: new THREE.Color(0xf97316) } },
+  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xfbbf24) } },
   vertexShader: `
     attribute float aPhase;
     uniform float uTime;
     varying float vAlpha;
     void main() {
       vec3 pos = position;
-      pos.y += mod(uTime * 0.75 + aPhase * 2.5, 14.0) - 5.0;
-      pos.x += sin(uTime * 0.9 + aPhase) * 0.45;
+      pos.y += mod(uTime * 0.35 + aPhase * 2.0, 14.0) - 7.0;
+      pos.x += sin(uTime * 0.5 + aPhase) * 0.4;
       vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-      gl_PointSize = clamp(22.0 / -mv.z, 2.0, 8.0);
-      vAlpha = 0.45 + 0.55 * sin(uTime * 2.2 + aPhase * 4.0);
+      gl_PointSize = clamp(20.0 / -mv.z, 2.0, 8.0);
+      vAlpha = 0.4 + 0.6 * sin(uTime * 1.6 + aPhase * 4.0);
       gl_Position = projectionMatrix * mv;
     }
   `,
@@ -428,17 +493,17 @@ const pMat = new THREE.ShaderMaterial({
       float d = length(gl_PointCoord - vec2(0.5));
       if (d > 0.5) discard;
       float soft = pow(1.0 - d * 2.0, 2.2);
-      gl_FragColor = vec4(uColor, soft * vAlpha * 0.85);
+      gl_FragColor = vec4(uColor, soft * vAlpha * 0.75);
     }
   `,
 });
-scene.add(new THREE.Points(pGeo, pMat));
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
 
 let normX = 0, normY = 0, scrollRatio = 0;
 window.addEventListener('mousemove', (e) => {
   normX = (e.clientX / window.innerWidth) * 2 - 1;
   normY = -(e.clientY / window.innerHeight) * 2 + 1;
-  terrainUniforms.uMouse.value.set(normX, normY);
 });
 window.addEventListener('scroll', () => {
   const maxS = Math.max(1, document.body.scrollHeight - window.innerHeight);
@@ -448,24 +513,37 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  updatePlacement();
+  composer.setSize(window.innerWidth, window.innerHeight);
+  updateMonumentPlacement();
 });
 
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  terrainUniforms.uTime.value = t;
+  coronaUniforms.uTime.value = t;
+  coronaPlane.lookAt(camera.position);
 
-  obelisks.forEach((ob) => {
-    ob.position.y = ob.userData.baseY + Math.sin(t * ob.userData.spd + ob.userData.phase) * 0.32;
-    ob.rotation.y = t * 0.22 + ob.userData.phase;
+  moonSphere.rotation.y = t * 0.14;
+  ring1.rotation.x = 0.65 + t * 0.24;
+  ring1.rotation.y = 0.25 + t * 0.16;
+  ring2.rotation.y = 0.75 - t * 0.2;
+  ring2.rotation.z = 0.35 + t * 0.15;
+  ring3.rotation.x = 1.15 - t * 0.12;
+  ring3.rotation.z = 0.15 + t * 0.18;
+
+  eclipseShards.forEach((s) => {
+    const a = s.userData.ang + t * s.userData.spd;
+    s.position.set(Math.cos(a) * s.userData.rad, Math.sin(a) * s.userData.rad * s.userData.tilt, Math.sin(a) * s.userData.rad * 0.55);
+    s.rotation.y = t * 1.6;
+    s.rotation.x = t * 1.1;
   });
 
-  camera.position.x += (normX * 1.4 - camera.position.x) * 0.045;
-  camera.position.y += (4.2 + normY * 0.8 - scrollRatio * 2.6 - camera.position.y) * 0.045;
-  camera.lookAt(monolithGroup.position.x * 0.42, 0.4 - scrollRatio * 1.4, 0);
+  particles.rotation.y = t * 0.018;
+  camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
+  camera.position.y += (0.5 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
+  camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
 
-  renderer.render(scene, camera);
+  composer.render();
   requestAnimationFrame(animate3D);
 }
 animate3D();
@@ -478,17 +556,27 @@ function applyTheme(mode) {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
   if (mode === 'light') {
-    terrainUniforms.uLightMode.value = 1.0;
-    scene.background.setHex(0xfffaf8);
-    scene.fog.color.setHex(0xfffaf8);
-    obsidianMat.color.setHex(0x271519);
-    pMat.uniforms.uColor.value.setHex(0xdc2626);
+    coronaUniforms.uLightMode.value = 1.0;
+    scene.background.setHex(0xf8fafc);
+    scene.fog.color.setHex(0xf8fafc);
+    envScene.background.setHex(0xe2e8f0);
+    envRT.dispose();
+    envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    obsidianMat.color.setHex(0x1e293b);
+    bloomPass.strength = 0.25;
+    pMat.uniforms.uColor.value.setHex(0xd97706);
   } else {
-    terrainUniforms.uLightMode.value = 0.0;
-    scene.background.setHex(0x070406);
-    scene.fog.color.setHex(0x070406);
-    obsidianMat.color.setHex(0x160c10);
-    pMat.uniforms.uColor.value.setHex(0xf97316);
+    coronaUniforms.uLightMode.value = 0.0;
+    scene.background.setHex(0x05070e);
+    scene.fog.color.setHex(0x05070e);
+    envScene.background.setHex(0x070a14);
+    envRT.dispose();
+    envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    obsidianMat.color.setHex(0x0b0f1c);
+    bloomPass.strength = 0.55;
+    pMat.uniforms.uColor.value.setHex(0xfbbf24);
   }
 }
 
