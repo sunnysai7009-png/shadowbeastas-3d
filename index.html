@@ -17,9 +17,15 @@
     <div class="pre-sub">INITIALIZING 3D SHADER VAULT</div>
   </div>
 
-  <!-- Custom Magnetic Cursor -->
-  <div class="cursor-dot" id="cursor-dot"></div>
-  <div class="cursor-ring" id="cursor-ring"></div>
+  <!-- Unique Geometric Arrow-Shard Cursor (no dot, no invert) -->
+  <div class="cursor-pointer-svg" id="cursor-dot">
+    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 2L24 12.5L14.5 15.5L11.5 25L3 2Z" fill="var(--btn-bg)" stroke="var(--btn-text)" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="cursor-frame" id="cursor-ring">
+    <span></span><span></span><span></span><span></span>
+  </div>
 
   <!-- Interactive Three.js 3D WebGL Background -->
   <canvas id="webgl-bg"></canvas>
