@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=21" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
 </head>
 <body>
   <!-- Preloader -->
@@ -101,17 +101,27 @@
       <div class="sec-head">
         <div>
           <span class="sec-tag">// INTERACTIVE SHADER LAB</span>
-          <h2 class="sec-title">Vanilla vs. Eclipse</h2>
+          <h2 class="sec-title" id="compare-title">Vanilla vs. Eclipse</h2>
         </div>
-        <p class="sec-desc">Drag across the 3D Starlight Firefly Cloister render to compare raw Minecraft lighting against tuned Eclipse shaders.</p>
+        <p class="sec-desc">Select any shader below and drag left or right to compare raw Minecraft lighting against tuned shader presets.</p>
+      </div>
+      <div class="shader-switch-bar" id="shader-compare-tabs">
+        <button class="tab-btn active" data-shader="eclipse">ECLIPSE</button>
+        <button class="tab-btn" data-shader="bsl">BSL</button>
+        <button class="tab-btn" data-shader="complementary">COMPLEMENTARY</button>
+        <button class="tab-btn" data-shader="bliss">BLISS</button>
+        <button class="tab-btn" data-shader="dercode">DERCODE 1.8B3</button>
+        <button class="tab-btn" data-shader="solas">SOLAS</button>
+        <button class="tab-btn" data-shader="photon">PHOTON</button>
       </div>
       <div class="compare-box" id="compare-box">
-        <img src="./assets/compare_eclipse.jpg" alt="Eclipse Shader Render" />
+        <img src="./assets/compare_eclipse.jpg" alt="Shader Render" id="compare-shader-img" />
+        <div class="compare-tint" id="compare-tint"></div>
         <img src="./assets/compare_vanilla.jpg" alt="Vanilla Render" class="compare-top" id="compare-top" />
         <div class="compare-line" id="compare-line"></div>
         <div class="compare-handle" id="compare-handle">⇄</div>
         <span class="compare-badge left">VANILLA 26.3</span>
-        <span class="compare-badge right">ECLIPSE SHADERS</span>
+        <span class="compare-badge right" id="compare-right-badge">ECLIPSE SHADERS</span>
       </div>
     </section>
 
@@ -196,6 +206,30 @@
     </div>
   </div>
 
+  <!-- Vault Item Detail Interface Modal -->
+  <div class="modal" id="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vm-title">
+    <div class="modal-card vault-modal-card">
+      <button class="sub-close" id="vm-close" aria-label="Close details">✕</button>
+      <div class="vm-media" id="vm-media"></div>
+      <div class="vm-body">
+        <div class="vm-top">
+          <span class="card-pill vm-badge" id="vm-badge"></span>
+          <span class="card-meta" id="vm-meta"></span>
+        </div>
+        <h3 id="vm-title"></h3>
+        <p class="vm-desc" id="vm-desc"></p>
+        <div class="vm-cmd-box" id="vm-cmd-wrap">
+          <code id="vm-cmd"></code>
+          <button class="btn" id="vm-copy" type="button">COPY /TP</button>
+        </div>
+        <div class="vm-actions">
+          <a class="btn btn-primary" id="vm-dl" href="#">DOWNLOAD .ZIP ↓</a>
+          <button class="btn" id="vm-done" type="button">CLOSE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Subscribe Popup (opens after preloader, dismissible anytime) -->
   <div class="sub-popup" id="sub-popup" role="dialog" aria-modal="false" aria-label="Subscribe to Shadow Beast">
     <button class="sub-close" id="sub-close-btn" aria-label="Close popup">✕</button>
@@ -222,6 +256,6 @@
     }
   }
   </script>
-  <script type="module" src="./app.js?v=21"></script>
+  <script type="module" src="./app.js?v=23"></script>
 </body>
 </html>

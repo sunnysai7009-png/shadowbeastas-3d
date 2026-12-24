@@ -563,12 +563,26 @@ const savedTheme = localStorage.getItem('sb_theme');
 if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
 
 // ============================================================================
-// 5. BEFORE/AFTER SHADER COMPARISON SLIDER
+// 5. BEFORE/AFTER MULTI-SHADER COMPARISON SLIDER
 // ============================================================================
+const SHADER_PRESETS = {
+  eclipse:       { label: 'Eclipse',       badge: 'ECLIPSE SHADERS',       filter: 'contrast(1.04) saturate(1.06)',                           tint: 'transparent', opacity: 0 },
+  bsl:           { label: 'BSL',           badge: 'BSL SHADERS',           filter: 'brightness(1.08) contrast(0.98) saturate(1.16) sepia(0.14)', tint: 'rgba(251, 191, 36, 0.35)', opacity: 0.7 },
+  complementary: { label: 'Complementary', badge: 'COMPLEMENTARY REIMAGINED', filter: 'brightness(1.05) contrast(1.08) saturate(1.22)',         tint: 'rgba(56, 189, 248, 0.24)', opacity: 0.55 },
+  bliss:         { label: 'Bliss',         badge: 'BLISS SHADERS',         filter: 'brightness(1.04) contrast(0.95) saturate(1.12) hue-rotate(-8deg)', tint: 'rgba(244, 114, 182, 0.28)', opacity: 0.6 },
+  dercode:       { label: 'Dercode 1.8b3', badge: 'DERCODE 1.8B3',         filter: 'brightness(0.94) contrast(1.18) saturate(1.18)',          tint: 'rgba(139, 92, 246, 0.32)', opacity: 0.65 },
+  solas:         { label: 'Solas',         badge: 'SOLAS SHADERS',         filter: 'brightness(1.06) contrast(1.06) saturate(1.28) sepia(0.08)', tint: 'rgba(249, 115, 22, 0.30)', opacity: 0.6 },
+  photon:        { label: 'Photon',        badge: 'PHOTON SHADERS',        filter: 'brightness(1.03) contrast(1.10) saturate(1.08) hue-rotate(8deg)', tint: 'rgba(34, 211, 238, 0.28)', opacity: 0.6 },
+};
+
 const cBox = document.getElementById('compare-box');
 const cTop = document.getElementById('compare-top');
 const cLine = document.getElementById('compare-line');
 const cHandle = document.getElementById('compare-handle');
+const cShaderImg = document.getElementById('compare-shader-img');
+const cTint = document.getElementById('compare-tint');
+const cTitle = document.getElementById('compare-title');
+const cRightBadge = document.getElementById('compare-right-badge');
 let dragging = false;
 
 function setSlider(clientX) {
@@ -581,6 +595,18 @@ function setSlider(clientX) {
 cBox.addEventListener('pointerdown', (e) => { dragging = true; setSlider(e.clientX); });
 window.addEventListener('pointermove', (e) => { if (dragging) setSlider(e.clientX); });
 window.addEventListener('pointerup', () => { dragging = false; });
+
+document.querySelectorAll('#shader-compare-tabs .tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#shader-compare-tabs .tab-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = SHADER_PRESETS[btn.dataset.shader] || SHADER_PRESETS.eclipse;
+    if (cTitle) cTitle.textContent = `Vanilla vs. ${p.label}`;
+    if (cRightBadge) cRightBadge.textContent = p.badge;
+    if (cShaderImg) cShaderImg.style.filter = p.filter;
+    if (cTint) { cTint.style.background = p.tint; cTint.style.opacity = p.opacity; }
+  });
+});
 
 // ============================================================================
 // 6. VAULT RENDERING, FILTERING, 3D CARD TILT & COPY TOAST
@@ -625,7 +651,7 @@ function renderVault() {
     const slug = itemSlug(it);
     const dlCount = liveDownloads[slug] || 0;
     return `
-    <article class="card">
+    <article class="card" data-slug="${slug}">
       <div class="card-media">
         ${it.img
           ? `<img src="${it.img}" alt="${it.title}" loading="lazy" />`
@@ -638,10 +664,10 @@ function renderVault() {
         <div class="card-meta">${it.meta}${dlCount > 0 ? ` · ${dlCount} DL` : ''}</div>
         <p class="card-desc">${it.desc}</p>
         <div class="card-actions">
+          <button class="btn open-detail-btn" type="button" data-slug="${slug}">VIEW DETAILS</button>
           <a class="btn btn-primary dl-track-btn" data-slug="${slug}" data-type="${it.type}" href="${it.url}" ${it.type === 'map' ? 'download' : 'target="_blank" rel="noopener"'}>
-            ${it.type === 'map' ? 'DOWNLOAD .ZIP ↓' : 'GET DOWNLOAD ↗'}
+            ${it.type === 'map' ? 'DOWNLOAD .ZIP ↓' : 'GET LINK ↗'}
           </a>
-          ${it.cmd ? `<button class="btn copy-cmd-btn" data-cmd="${it.cmd}">COPY /TP</button>` : ''}
         </div>
       </div>
     </article>`;
@@ -660,14 +686,14 @@ function renderVault() {
     });
   });
 
-  // Subtle hover lift only (no aggressive 3D tilt overlap)
+  // Card click -> Open Detail Interface Modal (photo, description, /tp & download link)
   document.querySelectorAll('.card').forEach((card) => {
-    card.addEventListener('mouseenter', () => {
-      if (window.matchMedia('(hover: hover)').matches) {
-        card.style.transform = 'translateY(-4px)';
-      }
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a, .copy-cmd-btn')) return;
+      const slug = card.dataset.slug;
+      const item = VAULT_ITEMS.find((x) => itemSlug(x) === slug);
+      if (item) openVaultModal(item);
     });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
   });
 
   document.querySelectorAll('.copy-cmd-btn').forEach((btn) => {
@@ -679,6 +705,116 @@ function renderVault() {
 
   bindCursorTargets();
 }
+
+const vaultModal = document.getElementById('vault-modal');
+function openVaultModal(it) {
+  const slug = itemSlug(it);
+  const dlCount = liveDownloads[slug] || 0;
+  const mediaWrap = document.getElementById('vm-media');
+
+  if (it.img) {
+    mediaWrap.innerHTML = `
+      <div class="vm-compare-box" id="vm-compare-box">
+        <img src="${it.img}" alt="${it.title}" id="vm-shader-img" />
+        <div class="compare-tint" id="vm-tint"></div>
+        <img src="${it.img}" alt="${it.title} Vanilla" class="vm-compare-top" id="vm-compare-top" />
+        <div class="vm-compare-line" id="vm-compare-line"></div>
+        <div class="vm-compare-handle" id="vm-compare-handle">⇄</div>
+        <span class="compare-badge left">VANILLA 26.3</span>
+        <span class="compare-badge right" id="vm-right-badge">ECLIPSE SHADERS</span>
+      </div>`;
+
+    const vmBox = document.getElementById('vm-compare-box');
+    const vmTop = document.getElementById('vm-compare-top');
+    const vmLine = document.getElementById('vm-compare-line');
+    const vmHandle = document.getElementById('vm-compare-handle');
+    let vmDrag = false;
+    const setVmSlider = (cx) => {
+      const r = vmBox.getBoundingClientRect();
+      const pct = Math.max(4, Math.min(96, ((cx - r.left) / r.width) * 100));
+      vmTop.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      vmLine.style.left = pct + '%';
+      vmHandle.style.left = pct + '%';
+    };
+    vmBox.addEventListener('pointerdown', (e) => { vmDrag = true; setVmSlider(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (vmDrag) setVmSlider(e.clientX); });
+    window.addEventListener('pointerup', () => { vmDrag = false; });
+  } else {
+    mediaWrap.innerHTML = `<div class="shader-banner" style="background:${it.grad}">${it.title}</div>`;
+  }
+
+  // Inject per-card shader selector bar inside modal if map has preview photo
+  let bar = document.getElementById('vm-shader-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'vm-shader-bar';
+    bar.className = 'vm-shader-bar';
+    mediaWrap.insertAdjacentElement('afterend', bar);
+  }
+  if (it.img) {
+    bar.style.display = 'flex';
+    bar.innerHTML = `<span>COMPARE SHADER:</span>` + ['eclipse', 'bsl', 'complementary', 'bliss', 'solas'].map((k, idx) =>
+      `<button class="tab-btn${idx === 0 ? ' active' : ''}" type="button" data-shader="${k}">${SHADER_PRESETS[k].label.toUpperCase()}</button>`
+    ).join('');
+    bar.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        bar.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        const p = SHADER_PRESETS[b.dataset.shader];
+        const img = document.getElementById('vm-shader-img');
+        const tint = document.getElementById('vm-tint');
+        const badge = document.getElementById('vm-right-badge');
+        if (img) img.style.filter = p.filter;
+        if (tint) { tint.style.background = p.tint; tint.style.opacity = p.opacity; }
+        if (badge) badge.textContent = p.badge;
+      });
+    });
+  } else {
+    bar.style.display = 'none';
+  }
+  document.getElementById('vm-badge').textContent = it.badge;
+  document.getElementById('vm-meta').textContent = `${it.meta}${dlCount > 0 ? ` · ${dlCount} DL` : ''}`;
+  document.getElementById('vm-title').textContent = it.title;
+  document.getElementById('vm-desc').textContent = it.desc;
+
+  const cmdWrap = document.getElementById('vm-cmd-wrap');
+  if (it.cmd) {
+    cmdWrap.style.display = 'flex';
+    document.getElementById('vm-cmd').textContent = it.cmd;
+    document.getElementById('vm-copy').onclick = () => {
+      navigator.clipboard.writeText(it.cmd);
+      showToast('Copied: ' + it.cmd);
+    };
+  } else {
+    cmdWrap.style.display = 'none';
+  }
+
+  const dlBtn = document.getElementById('vm-dl');
+  dlBtn.href = it.url;
+  dlBtn.textContent = it.type === 'map' ? 'DOWNLOAD WORLD (.ZIP) ↓' : 'OPEN OFFICIAL DOWNLOAD ↗';
+  if (it.type === 'map') {
+    dlBtn.setAttribute('download', '');
+    dlBtn.removeAttribute('target');
+  } else {
+    dlBtn.removeAttribute('download');
+    dlBtn.setAttribute('target', '_blank');
+    dlBtn.setAttribute('rel', 'noopener');
+  }
+  dlBtn.onclick = () => {
+    liveDownloads[slug] = (liveDownloads[slug] || 0) + 1;
+    if (it.type !== 'map') fetch(`/api/track/${slug}`, { method: 'POST', keepalive: true }).catch(() => {});
+    const total = Object.values(liveDownloads).reduce((a, b) => a + b, 0);
+    const statEl = document.getElementById('stat-downloads');
+    if (statEl) statEl.textContent = String(total).padStart(2, '0');
+  };
+
+  vaultModal.classList.add('open');
+}
+
+document.getElementById('vm-close')?.addEventListener('click', () => vaultModal.classList.remove('open'));
+document.getElementById('vm-done')?.addEventListener('click', () => vaultModal.classList.remove('open'));
+vaultModal?.addEventListener('click', (e) => { if (e.target === vaultModal) vaultModal.classList.remove('open'); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') vaultModal?.classList.remove('open'); });
 
 document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {

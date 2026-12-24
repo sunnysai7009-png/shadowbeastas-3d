@@ -214,7 +214,7 @@ main { position: relative; z-index: 2; }
 /* 3D Vault Grid — Sumi-e Ronin Studio Cards */
 .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; perspective: 1200px; }
 .card {
-  position: relative;
+  position: relative; cursor: pointer;
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
   overflow: hidden; backdrop-filter: blur(18px); display: flex; flex-direction: column;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
@@ -291,6 +291,41 @@ main { position: relative; z-index: 2; }
 .modal-card h3 { font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 14px; }
 .modal-card ol { padding-left: 20px; color: var(--muted); line-height: 1.8; margin-bottom: 20px; }
 .modal-card code { background: var(--ghost-bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 0.85em; }
+.vault-modal-card { width: min(760px, 100%); padding: 0; overflow: hidden; border-radius: 16px; }
+.vm-media { position: relative; aspect-ratio: 16 / 9; background: #09090c; border-bottom: 1px solid var(--border); overflow: hidden; }
+.vm-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vm-media .shader-banner { font-size: 2rem; padding: 26px; }
+.shader-switch-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.compare-tint { position: absolute; inset: 0; pointer-events: none; transition: background 0.35s ease, opacity 0.35s ease; mix-blend-mode: soft-light; opacity: 0; }
+.vm-shader-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 10px 14px; background: rgba(9, 9, 12, 0.72); border-bottom: 1px solid var(--border);
+}
+.vm-shader-bar span { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; margin-right: 4px; }
+.vm-shader-bar .tab-btn { padding: 5px 10px; font-size: 0.68rem; }
+.vm-compare-box { position: relative; width: 100%; height: 100%; overflow: hidden; user-select: none; cursor: ew-resize; }
+.vm-compare-box img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.vm-compare-top { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); filter: saturate(0.55) contrast(0.84) brightness(0.92); }
+.vm-compare-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; box-shadow: 0 0 12px rgba(0,0,0,0.9); pointer-events: none; }
+.vm-compare-handle {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #09090b;
+  display: grid; place-items: center; font-weight: 700; font-size: 0.9rem; pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+}
+.vm-body { padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 14px; }
+.vm-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.vm-badge { position: static; }
+.vm-top .card-meta { border-bottom: none; padding-bottom: 0; }
+.vm-body h3 { margin: 0; font-size: 1.65rem; }
+.vm-desc { color: var(--muted); line-height: 1.65; font-size: 0.96rem; }
+.vm-cmd-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: 10px; background: var(--ghost-bg); border: 1px solid var(--border);
+}
+.vm-cmd-box code { background: transparent; border: none; padding: 0; overflow-x: auto; white-space: nowrap; }
+.vm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.vm-actions .btn-primary { flex: 1; justify-content: center; padding: 12px 18px; }
 .toast {
   position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 20px); opacity: 0;
   z-index: 900; padding: 12px 22px; border-radius: 999px; background: var(--btn-bg);
