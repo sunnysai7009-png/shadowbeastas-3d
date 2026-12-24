@@ -1,4 +1,8 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ============================================================================
 // 1. DATA VAULT (9 Real 26.3 Maps + 10 Shaders + 2 Texture Packs)
@@ -263,170 +267,421 @@ function bindCursorTargets() {
 }
 
 // ============================================================================
-// 4. REAL-TIME 3D ANIMATED MINECRAFT FLOATING ISLAND & TORII SHRINE (THREE.JS)
+// 4. REAL-TIME 3D FALLEN GOD MONUMENT + GLSL SHADERS + UNREAL BLOOM (THREE.JS)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x080b14, 0.026);
+scene.fog = new THREE.FogExp2(0x090b18, 0.0135);
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 140);
-camera.position.set(0, 2.6, 16.5);
-
-// Shader-style Minecraft Lighting
-const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e1b4b, 1.0);
-const sunLight = new THREE.DirectionalLight(0xfef08a, 2.4);
-sunLight.position.set(9, 12, 8);
-const crystalLight = new THREE.PointLight(0xa855f7, 36, 30);
-crystalLight.position.set(0, 3.5, 2);
-const lanternLight = new THREE.PointLight(0xf59e0b, 26, 24);
-lanternLight.position.set(-2.5, 1.5, 2);
-scene.add(hemiLight, sunLight, crystalLight, lanternLight);
-
-// Procedural 16x16 Crisp Pixel-Art Minecraft Block Textures
-function makePixelTex(drawFn) {
-  const c = document.createElement('canvas');
-  c.width = 16; c.height = 16;
-  const ctx = c.getContext('2d');
-  drawFn(ctx);
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  return tex;
-}
-
-const grassTopTex = makePixelTex((ctx) => {
-  ctx.fillStyle = '#4ade80'; ctx.fillRect(0, 0, 16, 16);
-  for (let i = 0; i < 64; i++) {
-    ctx.fillStyle = i % 3 === 0 ? '#22c55e' : '#16a34a';
-    ctx.fillRect((i * 7) % 16, (i * 11) % 16, 1, 1);
-  }
-});
-const grassSideTex = makePixelTex((ctx) => {
-  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, 16, 16);
-  for (let i = 0; i < 50; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#92400e' : '#451a03';
-    ctx.fillRect((i * 5) % 16, 4 + ((i * 9) % 12), 1, 1);
-  }
-  ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, 16, 4);
-  for (let x = 0; x < 16; x += 2) ctx.fillRect(x, 4, 1, (x % 4 === 0) ? 2 : 1);
-});
-const stoneTex = makePixelTex((ctx) => {
-  ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 16, 16);
-  for (let i = 0; i < 45; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#1e293b' : '#475569';
-    ctx.fillRect((i * 13) % 16, (i * 7) % 16, 2, 1);
-  }
-});
-const cherryTex = makePixelTex((ctx) => {
-  ctx.fillStyle = '#f472b6'; ctx.fillRect(0, 0, 16, 16);
-  for (let i = 0; i < 55; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#f9a8d4' : '#db2777';
-    ctx.fillRect((i * 9) % 16, (i * 5) % 16, 1, 1);
-  }
-});
-
-const grassMats = [
-  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
-  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
-  new THREE.MeshStandardMaterial({ map: grassTopTex, roughness: 0.85 }),
-  new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }),
-  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
-  new THREE.MeshStandardMaterial({ map: grassSideTex, roughness: 0.8 }),
-];
-const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85 });
-const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
-const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55 });
-const amethystMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 1.1, roughness: 0.25 });
-const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.6 });
-const cherryMat = new THREE.MeshStandardMaterial({ map: cherryTex, roughness: 0.75 });
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.35 });
-
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 220);
 const isMobile = () => window.innerWidth <= 760;
-const island = new THREE.Group();
-island.position.set(window.innerWidth > 900 ? 3.9 : 0, isMobile() ? -0.3 : -0.4, 0);
-if (isMobile()) island.scale.setScalar(0.68);
-scene.add(island);
+camera.position.set(0, 3.2, isMobile() ? 22.5 : 18.5);
 
-const blockGeo = new THREE.BoxGeometry(1, 1, 1);
-function addBlock(x, y, z, mat, sx = 1, sy = 1, sz = 1) {
-  const m = new THREE.Mesh(blockGeo, mat);
+// Post-Processing Pipeline (BSL / Eclipse Shader Bloom)
+const composer = new EffectComposer(renderer);
+const renderPass = new RenderPass(scene, camera);
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.72, // strength
+  0.55, // radius
+  0.72  // threshold
+);
+const outputPass = new OutputPass();
+composer.addPass(renderPass);
+composer.addPass(bloomPass);
+composer.addPass(outputPass);
+
+// Cinematic Shader Lighting
+const hemiLight = new THREE.HemisphereLight(0x818cf8, 0x0f172a, 0.85);
+const sunLight = new THREE.DirectionalLight(0xfbbf24, 2.6);
+sunLight.position.set(-14, 16, -18);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+sunLight.shadow.camera.near = 1;
+sunLight.shadow.camera.far = 65;
+sunLight.shadow.camera.left = -18;
+sunLight.shadow.camera.right = 18;
+sunLight.shadow.camera.top = 18;
+sunLight.shadow.camera.bottom = -18;
+sunLight.shadow.bias = -0.0005;
+
+const rimLight = new THREE.DirectionalLight(0xa855f7, 1.8);
+rimLight.position.set(12, 10, 10);
+
+const orbLight = new THREE.PointLight(0xc084fc, 42, 34);
+orbLight.position.set(3.8, 5.2, 2.5);
+
+const templeLight = new THREE.PointLight(0xf59e0b, 28, 28);
+templeLight.position.set(3.8, 1.5, 4.0);
+
+scene.add(hemiLight, sunLight, rimLight, orbLight, templeLight);
+
+// 1. Custom GLSL Atmospheric Sky Dome (Stars, Volumetric Clouds & Solar Eclipse/Sun)
+const skyUniforms = {
+  uTime: { value: 0 },
+  uDayMix: { value: 0 },
+  uSunDir: { value: new THREE.Vector3(-0.35, 0.32, -0.88).normalize() },
+};
+
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: skyUniforms,
+  vertexShader: `
+    varying vec3 vWorldDir;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorldDir = normalize(wp.xyz);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform float uDayMix;
+    uniform vec3 uSunDir;
+    varying vec3 vWorldDir;
+
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+    float noise(vec2 p) {
+      vec2 i = floor(p); vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    float fbm(vec2 p) {
+      float v = 0.0; float a = 0.5;
+      for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+      return v;
+    }
+
+    void main() {
+      vec3 d = normalize(vWorldDir);
+      float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+
+      // Twilight palette vs Daylight palette
+      vec3 nightTop = vec3(0.02, 0.03, 0.09);
+      vec3 nightMid = vec3(0.11, 0.08, 0.28);
+      vec3 nightHor = vec3(0.45, 0.16, 0.55);
+
+      vec3 dayTop = vec3(0.07, 0.36, 0.78);
+      vec3 dayMid = vec3(0.32, 0.68, 0.96);
+      vec3 dayHor = vec3(0.86, 0.93, 1.00);
+
+      vec3 topCol = mix(nightTop, dayTop, uDayMix);
+      vec3 midCol = mix(nightMid, dayMid, uDayMix);
+      vec3 horCol = mix(nightHor, dayHor, uDayMix);
+
+      vec3 sky = mix(horCol, midCol, smoothstep(0.48, 0.72, h));
+      sky = mix(sky, topCol, smoothstep(0.68, 0.98, h));
+
+      // Twinkling stars in Twilight
+      if (d.y > 0.02) {
+        vec2 starUv = d.xz / (d.y + 0.25) * 42.0;
+        float s = hash(floor(starUv));
+        if (s > 0.986) {
+          float tw = 0.55 + 0.45 * sin(uTime * 2.4 + s * 90.0);
+          sky += vec3(0.85, 0.9, 1.0) * tw * (1.0 - uDayMix) * smoothstep(0.02, 0.25, d.y);
+        }
+      }
+
+      // Sun / Eclipse Corona
+      float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
+      vec3 glowCol = mix(vec3(0.95, 0.45, 0.95), vec3(1.0, 0.92, 0.72), uDayMix);
+      sky += glowCol * pow(sunDot, 12.0) * 0.45;
+      sky += vec3(1.0, 0.85, 0.65) * pow(sunDot, 180.0) * 1.4;
+      // Eclipse dark core in Twilight
+      float eclipseCore = smoothstep(0.9965, 0.9985, sunDot);
+      sky = mix(sky, vec3(0.03, 0.01, 0.06), eclipseCore * (1.0 - uDayMix));
+
+      // Layered Shader Clouds
+      if (d.y > 0.03) {
+        vec2 cuv = d.xz / (d.y + 0.18) * 1.4 + vec2(uTime * 0.018, uTime * 0.008);
+        float c = fbm(cuv);
+        float cloudMask = smoothstep(0.48, 0.78, c) * smoothstep(0.03, 0.22, d.y);
+        vec3 cloudLit = mix(vec3(0.65, 0.35, 0.85), vec3(1.0, 0.98, 0.95), uDayMix);
+        sky = mix(sky, cloudLit, cloudMask * 0.42);
+      }
+
+      gl_FragColor = vec4(sky, 1.0);
+    }
+  `,
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(130, 32, 24), skyMat);
+scene.add(skyDome);
+
+// 2. Custom GLSL Reflective Animated Ocean Shader (Flooded Torii Sea)
+const waterUniforms = {
+  uTime: { value: 0 },
+  uDayMix: { value: 0 },
+  uSunDir: skyUniforms.uSunDir,
+};
+
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: waterUniforms,
+  transparent: true,
+  vertexShader: `
+    uniform float uTime;
+    varying vec3 vWorldPos;
+    void main() {
+      vec3 pos = position;
+      float w = sin(pos.x * 0.55 + uTime * 1.4) * 0.06 + cos(pos.z * 0.65 - uTime * 1.1) * 0.05;
+      pos.y += w;
+      vec4 wp = modelMatrix * vec4(pos, 1.0);
+      vWorldPos = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform float uDayMix;
+    uniform vec3 uSunDir;
+    varying vec3 vWorldPos;
+
+    float wave(vec2 p) {
+      return sin(p.x * 1.3 + uTime * 1.6) * 0.35
+           + cos(p.y * 1.7 - uTime * 1.3) * 0.35
+           + sin((p.x + p.y) * 2.6 + uTime * 2.1) * 0.15;
+    }
+
+    void main() {
+      vec2 p = vWorldPos.xz * 0.65;
+      float eps = 0.08;
+      float h0 = wave(p);
+      vec3 n = normalize(vec3(h0 - wave(p + vec2(eps, 0.0)), 0.42, h0 - wave(p + vec2(0.0, eps))));
+      vec3 viewDir = normalize(cameraPosition - vWorldPos);
+      float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.4);
+
+      vec3 deepCol = mix(vec3(0.02, 0.04, 0.12), vec3(0.04, 0.32, 0.55), uDayMix);
+      vec3 skyRefl = mix(vec3(0.48, 0.22, 0.72), vec3(0.72, 0.90, 1.0), uDayMix);
+      vec3 col = mix(deepCol, skyRefl, clamp(fresnel * 0.92 + 0.12, 0.0, 1.0));
+
+      // Sun/Eclipse specular shimmer path
+      vec3 refl = reflect(-normalize(uSunDir), n);
+      float spec = pow(max(dot(viewDir, refl), 0.0), 72.0);
+      vec3 specCol = mix(vec3(1.0, 0.55, 0.95), vec3(1.0, 0.95, 0.78), uDayMix);
+      col += specCol * spec * 1.45;
+
+      // Subtle amethyst temple aura reflection
+      float distCenter = length(vWorldPos.xz - vec2(4.0, 0.0));
+      col += vec3(0.55, 0.2, 0.9) * exp(-distCenter * 0.14) * (1.0 - uDayMix * 0.6) * 0.42;
+
+      float alpha = 1.0 - smoothstep(32.0, 88.0, length(vWorldPos.xz));
+      gl_FragColor = vec4(col, alpha * 0.94);
+    }
+  `,
+});
+const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 180, 64, 64), waterMat);
+waterPlane.rotation.x = -Math.PI / 2;
+waterPlane.position.y = -2.35;
+scene.add(waterPlane);
+
+// 3. Detailed 3D Mega-Model: THE FALLEN GOD + Ruined Blackstone Temple + Torii Gates
+const monument = new THREE.Group();
+const updateMonumentPlacement = () => {
+  monument.position.set(window.innerWidth > 900 ? 4.1 : 0, isMobile() ? -0.6 : -0.45, 0);
+  monument.scale.setScalar(isMobile() ? 0.66 : 0.95);
+  camera.position.z = isMobile() ? 22.5 : 18.5;
+};
+updateMonumentPlacement();
+scene.add(monument);
+
+const blackstoneMat = new THREE.MeshStandardMaterial({ color: 0x181826, roughness: 0.72, metalness: 0.25 });
+const deepslateMat = new THREE.MeshStandardMaterial({ color: 0x26293d, roughness: 0.65, metalness: 0.2 });
+const cloakMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.78, metalness: 0.15 });
+const armorMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.7 });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.85, emissive: 0x78350f, emissiveIntensity: 0.35 });
+const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5, metalness: 0.15 });
+const glowPurpleMat = new THREE.MeshStandardMaterial({ color: 0xe879f9, emissive: 0xa855f7, emissiveIntensity: 2.8, roughness: 0.15 });
+const glowEmeraldMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 2.2, roughness: 0.2 });
+const lanternMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 3.0 });
+
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+function part(parent, x, y, z, sx, sy, sz, mat, rx = 0, ry = 0, rz = 0) {
+  const m = new THREE.Mesh(boxGeo, mat);
   m.position.set(x, y, z);
-  if (sx !== 1 || sy !== 1 || sz !== 1) m.scale.set(sx, sy, sz);
-  island.add(m);
+  m.scale.set(sx, sy, sz);
+  if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
   return m;
 }
 
-// 1. Floating 7x7 Grass + Tapered Deepslate Island Base
-for (let x = -3; x <= 3; x++) {
-  for (let z = -3; z <= 3; z++) {
-    const d = Math.abs(x) + Math.abs(z);
-    if (d <= 4) {
-      if (x >= 1 && x <= 2 && z >= 0 && z <= 1) {
-        addBlock(x, 0, z, waterMat, 1, 0.88, 1);
-        addBlock(x, -1, z, stoneMat);
-      } else {
-        addBlock(x, 0, z, grassMats);
-        addBlock(x, -1, z, stoneMat);
-      }
+// Stepped Ruined Blackstone Temple Platform
+part(monument, 0, -2.0, 0, 10.6, 0.9, 10.6, blackstoneMat);
+part(monument, 0, -1.3, 0, 8.4, 0.7, 8.4, deepslateMat);
+part(monument, 0, -0.7, -0.4, 6.2, 0.6, 6.2, blackstoneMat);
+// Grand Entrance Staircase
+for (let i = 0; i < 4; i++) {
+  part(monument, 0, -2.1 + i * 0.42, 4.7 - i * 0.65, 3.4 - i * 0.2, 0.42, 0.9, deepslateMat);
+}
+
+// 4 Corner Gothic Temple Pillars + Lanterns
+for (const px of [-3.6, 3.6]) {
+  for (const pz of [-3.6, 3.6]) {
+    part(monument, px, 0.2, pz, 0.95, 3.6, 0.95, blackstoneMat);
+    part(monument, px, 2.1, pz, 1.25, 0.45, 1.25, deepslateMat);
+    part(monument, px, 2.65, pz, 0.48, 0.65, 0.48, lanternMat);
+  }
+}
+
+// Divine Throne Behind Statue
+part(monument, 0, 1.6, -2.2, 3.8, 5.2, 1.1, blackstoneMat);
+part(monument, 0, 0.1, -1.2, 3.2, 1.4, 2.2, deepslateMat);
+part(monument, 0, 4.4, -2.2, 2.6, 0.9, 1.2, goldMat);
+
+// Seated Fallen God Statue (Legs, Flowing Cloak, Torso, Hooded Head, Glowing Eyes)
+// Lowered right leg & raised left knee
+part(monument, -0.85, 0.4, 0.15, 1.05, 1.4, 1.2, cloakMat, 0.35, 0, 0);
+part(monument, -0.85, -0.45, 0.85, 0.95, 1.1, 0.95, armorMat);
+part(monument, 0.85, 0.95, 0.35, 1.05, 1.35, 1.15, cloakMat, -0.55, 0, 0);
+part(monument, 0.85, 0.1, 1.1, 0.95, 1.25, 0.95, armorMat);
+
+// Torso, Armored Chest & Draped Cloak
+part(monument, 0, 2.25, -0.7, 2.6, 2.5, 1.55, cloakMat);
+part(monument, 0, 2.35, -0.45, 2.15, 2.0, 1.25, armorMat);
+part(monument, 0, 2.45, 0.22, 0.55, 1.2, 0.2, glowPurpleMat); // Chest rune core
+// Broad Shoulder Pauldrons
+part(monument, -1.65, 3.15, -0.65, 1.15, 0.95, 1.35, armorMat, 0, 0, 0.22);
+part(monument, 1.65, 3.15, -0.65, 1.15, 0.95, 1.35, armorMat, 0, 0, -0.22);
+
+// Hooded Head & Glowing Purple Eyes
+part(monument, 0, 4.15, -0.55, 1.55, 1.65, 1.55, cloakMat);
+part(monument, 0, 4.1, -0.15, 1.1, 1.2, 0.9, blackstoneMat);
+part(monument, -0.28, 4.18, 0.32, 0.26, 0.16, 0.12, glowPurpleMat);
+part(monument, 0.28, 4.18, 0.32, 0.26, 0.16, 0.12, glowPurpleMat);
+
+// Left Arm (resting) & Right Arm (raised holding Magical Amethyst Orb)
+part(monument, -1.75, 1.9, -0.2, 0.8, 1.9, 0.85, cloakMat, -0.25, 0, 0.12);
+part(monument, 1.85, 2.75, 0.45, 0.82, 1.7, 0.85, cloakMat, -0.95, 0, -0.25);
+
+// Floating Amethyst Energy Orb + Dual Rune Rings
+const orbGroup = new THREE.Group();
+orbGroup.position.set(2.15, 3.65, 1.55);
+monument.add(orbGroup);
+const orbCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), glowPurpleMat);
+const orbRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.055, 8, 36), goldMat);
+const orbRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.28, 0.04, 8, 36), glowPurpleMat);
+orbRing2.rotation.x = Math.PI / 2.4;
+orbGroup.add(orbCore, orbRing1, orbRing2);
+
+// Massive 3-Ring Concentric Divine Halo Behind Head
+const haloGroup = new THREE.Group();
+haloGroup.position.set(0, 4.35, -1.45);
+monument.add(haloGroup);
+const haloOuter = new THREE.Mesh(new THREE.TorusGeometry(3.65, 0.14, 10, 48), deepslateMat);
+const haloMid = new THREE.Mesh(new THREE.TorusGeometry(2.95, 0.09, 10, 48), glowPurpleMat);
+const haloInner = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.07, 10, 40), goldMat);
+haloGroup.add(haloOuter, haloMid, haloInner);
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2;
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), i % 2 === 0 ? glowPurpleMat : glowEmeraldMat);
+  crystal.position.set(Math.cos(a) * 3.65, Math.sin(a) * 3.65, 0);
+  crystal.rotation.z = a;
+  haloGroup.add(crystal);
+}
+
+// Flooded Torii Gate in Foreground Water
+const torii = new THREE.Group();
+torii.position.set(-2.6, -2.35, 5.4);
+torii.rotation.y = 0.28;
+monument.add(torii);
+part(torii, -1.25, 1.5, 0, 0.34, 3.0, 0.34, crimsonMat);
+part(torii, 1.25, 1.5, 0, 0.34, 3.0, 0.34, crimsonMat);
+part(torii, 0, 2.95, 0, 3.5, 0.32, 0.44, crimsonMat);
+part(torii, 0, 3.22, 0, 3.8, 0.18, 0.52, blackstoneMat);
+part(torii, 0, 2.35, 0, 2.7, 0.2, 0.28, crimsonMat);
+
+// 4. GLSL Volumetric God-Ray Shafts Behind Halo
+const rayMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  side: THREE.DoubleSide,
+  uniforms: {
+    uTime: skyUniforms.uTime,
+    uColor: { value: new THREE.Color(0xa855f7) },
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
-    if (d <= 2) addBlock(x, -2, z, stoneMat);
-    if (d <= 1) addBlock(x, -3, z, stoneMat);
-  }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    void main() {
+      float edge = sin(vUv.x * 3.14159);
+      float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.35, vUv.y);
+      float pulse = 0.65 + 0.35 * sin(uTime * 1.4 + vUv.x * 5.0);
+      gl_FragColor = vec4(uColor, edge * edge * fade * pulse * 0.18);
+    }
+  `,
+});
+for (let i = 0; i < 4; i++) {
+  const ray = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 18), rayMat);
+  ray.position.set(-2.2 + i * 1.5, 5.2, -3.5);
+  ray.rotation.z = -0.25 + i * 0.16;
+  monument.add(ray);
 }
 
-// 2. Crimson & Blackstone Torii Gate
-for (const side of [-2, 2]) {
-  addBlock(side, 1, -1, stoneMat);
-  addBlock(side, 2, -1, crimsonMat);
-  addBlock(side, 3, -1, crimsonMat);
-  addBlock(side, 4, -1, crimsonMat);
-}
-for (let x = -3; x <= 3; x++) addBlock(x, 5, -1, crimsonMat);
-addBlock(-3, 5.4, -1, stoneMat, 1.1, 0.5, 1.1);
-addBlock(3, 5.4, -1, stoneMat, 1.1, 0.5, 1.1);
-for (let x = -2; x <= 2; x++) addBlock(x, 3.8, -1, crimsonMat, 1, 0.5, 0.7);
-
-// Hanging Lanterns
-addBlock(-2, 4.2, 0, lanternMat, 0.42, 0.55, 0.42);
-addBlock(2, 4.2, 0, lanternMat, 0.42, 0.55, 0.42);
-
-// 3. Cherry Blossom Tree on Left Edge
-addBlock(-2, 1, 2, woodMat, 0.7, 1, 0.7);
-addBlock(-2, 2, 2, woodMat, 0.7, 1, 0.7);
-for (let dx = -1; dx <= 1; dx++) {
-  for (let dz = -1; dz <= 1; dz++) {
-    addBlock(-2 + dx, 3, 2 + dz, cherryMat);
-    if (Math.abs(dx) + Math.abs(dz) <= 1) addBlock(-2 + dx, 4, 2 + dz, cherryMat);
-  }
-}
-
-// 4. Orbiting Amethyst & Emerald Shards
-const orbitShards = [];
-for (let i = 0; i < 14; i++) {
-  const mat = i % 2 === 0 ? amethystMat : new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.9 });
-  const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), mat);
-  m.userData = { ang: (i / 14) * Math.PI * 2, rad: 4.5 + (i % 3) * 0.9, y: 0.5 + (i % 4) * 1.1, spd: 0.32 + (i % 3) * 0.1 };
-  island.add(m);
-  orbitShards.push(m);
-}
-
-// 5. Drifting Cherry Petals & Glowing Fireflies
-const pCount = 340;
+// 5. Soft-Glow Firefly / Sakura Shader Particles (no harsh square dots)
+const pCount = 380;
 const pPos = new Float32Array(pCount * 3);
+const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 32;
-  pPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
-  pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+  pPos[i * 3] = (Math.random() - 0.5) * 38;
+  pPos[i * 3 + 1] = Math.random() * 18 - 3;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 26;
+  pPhase[i] = Math.random() * Math.PI * 2;
 }
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-const pMat = new THREE.PointsMaterial({ color: 0xf9a8d4, size: 0.16, transparent: true, opacity: 0.85 });
+pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhase, 1));
+const pMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: {
+    uTime: skyUniforms.uTime,
+    uColor: { value: new THREE.Color(0xe879f9) },
+  },
+  vertexShader: `
+    attribute float aPhase;
+    uniform float uTime;
+    varying float vAlpha;
+    void main() {
+      vec3 pos = position;
+      pos.y += mod(uTime * 0.45 + aPhase * 2.0, 14.0) - 7.0;
+      pos.x += sin(uTime * 0.7 + aPhase) * 0.5;
+      vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+      gl_PointSize = clamp(24.0 / -mv.z, 2.0, 10.0);
+      vAlpha = 0.45 + 0.55 * sin(uTime * 2.0 + aPhase * 4.0);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    varying float vAlpha;
+    void main() {
+      float d = length(gl_PointCoord - vec2(0.5));
+      if (d > 0.5) discard;
+      float soft = pow(1.0 - d * 2.0, 2.0);
+      gl_FragColor = vec4(uColor, soft * vAlpha * 0.85);
+    }
+  `,
+});
 const particles = new THREE.Points(pGeo, pMat);
 scene.add(particles);
 
@@ -443,31 +698,29 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  island.position.x = window.innerWidth > 900 ? 3.9 : 0;
-  island.position.y = isMobile() ? -0.3 : -0.4;
-  island.scale.setScalar(isMobile() ? 0.68 : 1.0);
-  camera.position.z = isMobile() ? 19.0 : 16.5;
+  composer.setSize(window.innerWidth, window.innerHeight);
+  updateMonumentPlacement();
 });
-if (isMobile()) camera.position.z = 19.0;
 
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  island.rotation.y = Math.sin(t * 0.25) * 0.45 + scrollRatio * 1.4;
-  island.position.y = (isMobile() ? -0.3 : -0.4) + Math.sin(t * 1.1) * 0.28;
+  skyUniforms.uTime.value = t;
 
-  orbitShards.forEach((s) => {
-    const a = s.userData.ang + t * s.userData.spd;
-    s.position.set(Math.cos(a) * s.userData.rad, s.userData.y + Math.sin(t * 1.6 + a) * 0.35, Math.sin(a) * s.userData.rad);
-    s.rotation.y = t * 1.4;
-  });
+  monument.rotation.y = Math.sin(t * 0.18) * 0.28 + scrollRatio * 1.1;
+  haloGroup.rotation.z = t * 0.18;
+  orbCore.rotation.y = t * 1.5;
+  orbCore.rotation.x = t * 0.9;
+  orbRing1.rotation.y = t * 1.2;
+  orbRing1.rotation.x = Math.sin(t * 0.8) * 0.6;
+  orbRing2.rotation.z = -t * 1.4;
+  orbGroup.position.y = 3.65 + Math.sin(t * 1.8) * 0.22;
 
-  particles.rotation.y = t * 0.025;
-  camera.position.x += (normX * 1.4 - camera.position.x) * 0.05;
-  camera.position.y += (2.6 + normY * 0.9 - scrollRatio * 2.5 - camera.position.y) * 0.05;
-  camera.lookAt(island.position.x * 0.45, 1.0 - scrollRatio * 1.5, 0);
+  camera.position.x += (normX * 1.6 - camera.position.x) * 0.045;
+  camera.position.y += (3.2 + normY * 0.85 - scrollRatio * 2.8 - camera.position.y) * 0.045;
+  camera.lookAt(monument.position.x * 0.48, 1.4 - scrollRatio * 1.6, 0);
 
-  renderer.render(scene, camera);
+  composer.render();
   requestAnimationFrame(animate3D);
 }
 animate3D();
@@ -480,17 +733,27 @@ function applyTheme(mode) {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
   if (mode === 'daylight') {
-    scene.fog.color.setHex(0xdbeafe);
+    skyUniforms.uDayMix.value = 1.0;
+    waterUniforms.uDayMix.value = 1.0;
+    scene.fog.color.setHex(0xcfe8ff);
     hemiLight.color.setHex(0xe0f2fe);
-    hemiLight.groundColor.setHex(0x86efac);
-    sunLight.intensity = 3.2;
-    pMat.color.setHex(0xf472b6);
+    hemiLight.groundColor.setHex(0x64748b);
+    sunLight.color.setHex(0xfffbeb);
+    sunLight.intensity = 3.1;
+    bloomPass.strength = 0.48;
+    rayMat.uniforms.uColor.value.setHex(0xfef08a);
+    pMat.uniforms.uColor.value.setHex(0xfbbf24);
   } else {
-    scene.fog.color.setHex(0x080b14);
-    hemiLight.color.setHex(0x93c5fd);
-    hemiLight.groundColor.setHex(0x1e1b4b);
-    sunLight.intensity = 2.2;
-    pMat.color.setHex(0xf9a8d4);
+    skyUniforms.uDayMix.value = 0.0;
+    waterUniforms.uDayMix.value = 0.0;
+    scene.fog.color.setHex(0x090b18);
+    hemiLight.color.setHex(0x818cf8);
+    hemiLight.groundColor.setHex(0x0f172a);
+    sunLight.color.setHex(0xfbbf24);
+    sunLight.intensity = 2.6;
+    bloomPass.strength = 0.72;
+    rayMat.uniforms.uColor.value.setHex(0xa855f7);
+    pMat.uniforms.uColor.value.setHex(0xe879f9);
   }
 }
 
