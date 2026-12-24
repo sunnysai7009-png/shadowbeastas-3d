@@ -336,8 +336,12 @@ scene.add(bgPlane);
 // 2. Central 3D Channel Logo Crest + Crossed Katanas + Flowing Ink Ribbons
 const monument = new THREE.Group();
 const updateMonumentPlacement = () => {
-  monument.position.set(window.innerWidth > 900 ? 4.3 : 0, isMobile() ? 0.35 : 0.1, 0);
-  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
+  monument.position.set(
+    window.innerWidth > 1400 ? 4.8 : (window.innerWidth > 900 ? 3.8 : 0),
+    isMobile() ? 0.35 : 0.1,
+    0
+  );
+  monument.scale.setScalar(isMobile() ? 0.62 : (window.innerWidth > 1400 ? 1.24 : 1.12));
   camera.position.z = isMobile() ? 18.5 : 15.0;
 };
 updateMonumentPlacement();
@@ -517,9 +521,9 @@ function animate3D() {
   });
 
   particles.rotation.y = t * 0.015;
-  camera.position.x += (normX * 1.2 - camera.position.x) * 0.045;
+  camera.position.x += (normX * 1.1 - camera.position.x) * 0.045;
   camera.position.y += (0.4 + normY * 0.7 - scrollRatio * 2.4 - camera.position.y) * 0.045;
-  camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
+  camera.lookAt(0, -scrollRatio * 1.4, 0);
 
   renderer.render(scene, camera);
   requestAnimationFrame(animate3D);
