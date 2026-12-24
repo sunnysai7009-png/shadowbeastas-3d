@@ -257,7 +257,7 @@ gsap.registerPlugin(ScrollTrigger);
 function bindCursorTargets() {}
 
 // ============================================================================
-// 4. ECLIPSE RIM-LIGHT SHADER STUDIO (3D SOLAR ECLIPSE + GLSL CORONA + BLOOM)
+// 4. SUMI-E RONIN 3D CHANNEL LOGO THEME (MEDALLION + KATANA + INK RIBBONS)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -267,82 +267,46 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05070e);
-scene.fog = new THREE.FogExp2(0x05070e, 0.020);
+scene.background = new THREE.Color(0x070709);
+scene.fog = new THREE.FogExp2(0x070709, 0.022);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
 const isMobile = () => window.innerWidth <= 760;
-camera.position.set(0, 0.5, isMobile() ? 18.0 : 15.0);
+camera.position.set(0, 0.4, isMobile() ? 18.5 : 15.0);
 
-// Post-Processing Pipeline (Eclipse Shader Bloom)
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.55,
-  0.60,
-  0.72
-);
-composer.addPass(bloomPass);
-composer.addPass(new OutputPass());
-
-// Procedural PMREM Studio Reflections
+// Studio PMREM Reflections (Silver & Ink)
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene();
-envScene.background = new THREE.Color(0x070a14);
+envScene.background = new THREE.Color(0x0b0b0e);
 const stripGeo = new THREE.PlaneGeometry(18, 4);
-const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide }));
-s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
-const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
-s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
-const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
-s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
+const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+s1.position.set(-4, 9, 6); s1.lookAt(0, 0, 0);
+const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xa1a1aa, side: THREE.DoubleSide }));
+s2.position.set(10, -4, 4); s2.lookAt(0, 0, 0);
+const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x52525b, side: THREE.DoubleSide }));
+s3.position.set(-8, 2, -6); s3.lookAt(0, 0, 0);
 envScene.add(s1, s2, s3);
 let envRT = pmrem.fromScene(envScene, 0.04);
 scene.environment = envRT.texture;
 
-// Rim & Key Lighting
-const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x090d16, 0.9);
-const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
-keyLight.position.set(6, 8, 9);
-const rimAmber = new THREE.PointLight(0xf59e0b, 48, 42);
-rimAmber.position.set(4.5, 1.5, -3.5);
-const rimCyan = new THREE.PointLight(0x38bdf8, 34, 38);
-rimCyan.position.set(-6, -3, 4);
-scene.add(hemiLight, keyLight, rimAmber, rimCyan);
+const hemiLight = new THREE.HemisphereLight(0xf4f4f5, 0x18181b, 1.0);
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+keyLight.position.set(-6, 10, 8);
+const rimLight = new THREE.PointLight(0xe4e4e7, 40, 42);
+rimLight.position.set(6, 3, -4);
+const sealLight = new THREE.PointLight(0xef4444, 18, 26);
+sealLight.position.set(4.5, -2.5, 4);
+scene.add(hemiLight, keyLight, rimLight, sealLight);
 
-// 1. Monument Placement (framed to the right on desktop so hero text stays razor-sharp)
-const monument = new THREE.Group();
-const updateMonumentPlacement = () => {
-  monument.position.set(window.innerWidth > 900 ? 4.4 : 0, isMobile() ? 0.45 : 0.1, 0);
-  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
-  camera.position.z = isMobile() ? 18.0 : 15.0;
-};
-updateMonumentPlacement();
-scene.add(monument);
-
-// Smooth Dark Obsidian Moon Sphere (Eclipsing Core)
-const obsidianMat = new THREE.MeshPhysicalMaterial({
-  color: 0x0b0f1c,
-  metalness: 0.92,
-  roughness: 0.16,
-  clearcoat: 1.0,
-  clearcoatRoughness: 0.08,
-  envMapIntensity: 1.5,
-});
-const moonSphere = new THREE.Mesh(new THREE.SphereGeometry(2.25, 64, 64), obsidianMat);
-monument.add(moonSphere);
-
-// 2. Custom GLSL Solar Eclipse Corona Shader Behind Sphere
-const coronaUniforms = {
+// 1. Diagonal Sumi-e Spotlight Backdrop Shader (matches channel logo lighting)
+const bgUniforms = {
   uTime: { value: 0 },
   uLightMode: { value: 0 },
 };
-const coronaMat = new THREE.ShaderMaterial({
+const bgMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  uniforms: coronaUniforms,
+  uniforms: bgUniforms,
   vertexShader: `
     varying vec2 vUv;
     void main() {
@@ -354,112 +318,129 @@ const coronaMat = new THREE.ShaderMaterial({
     uniform float uTime;
     uniform float uLightMode;
     varying vec2 vUv;
-
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float noise(vec2 p) {
-      vec2 i = floor(p); vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-    }
-
     void main() {
-      vec2 uv = vUv * 2.0 - 1.0;
-      float r = length(uv);
-      float ang = atan(uv.y, uv.x);
-
-      // Sharp glowing eclipse rim around r = 0.43
-      float rim = exp(-abs(r - 0.43) * 18.0);
-      float outerHalo = exp(-max(r - 0.43, 0.0) * 4.5) * step(0.41, r);
-      float plasma = noise(vec2(ang * 3.0 + uTime * 0.35, r * 6.0 - uTime * 0.5));
-      float rays = 0.75 + 0.25 * sin(ang * 8.0 + uTime * 0.7 + plasma * 3.0);
-
-      vec3 goldCol = vec3(1.0, 0.68, 0.16);
-      vec3 cyanCol = vec3(0.22, 0.74, 0.98);
-      vec3 col = mix(goldCol, cyanCol, 0.22 + 0.22 * sin(ang * 2.0 - uTime * 0.4));
-
-      float alpha = (rim * 1.1 + outerHalo * 0.65 * rays) * (1.0 - smoothstep(0.75, 1.0, r));
-      alpha *= mix(1.0, 0.65, uLightMode);
-      gl_FragColor = vec4(col * (1.2 + rim * 0.8), alpha);
+      // Dramatic diagonal light slash across dark ink / warm washi paper
+      float diag = (vUv.x * 0.72 + vUv.y * 0.68) - 0.68;
+      float beam = exp(-abs(diag - sin(uTime * 0.35) * 0.04) * 5.2) * 0.24;
+      float beam2 = exp(-abs(diag + 0.28) * 8.0) * 0.12;
+      vec3 col = mix(vec3(0.85, 0.86, 0.90), vec3(0.18, 0.18, 0.22), uLightMode);
+      gl_FragColor = vec4(col, (beam + beam2) * mix(1.0, 0.45, uLightMode));
     }
   `,
 });
-const coronaPlane = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), coronaMat);
-coronaPlane.position.z = -0.35;
-monument.add(coronaPlane);
+const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(54, 30), bgMat);
+bgPlane.position.set(0, 0, -14);
+scene.add(bgPlane);
 
-// 3. Sleek Tilted Gold & Titanium Gyroscope Rings
-const goldRingMat = new THREE.MeshPhysicalMaterial({
-  color: 0xfbbf24,
+// 2. Central 3D Channel Logo Crest + Crossed Katanas + Flowing Ink Ribbons
+const monument = new THREE.Group();
+const updateMonumentPlacement = () => {
+  monument.position.set(window.innerWidth > 900 ? 4.3 : 0, isMobile() ? 0.35 : 0.1, 0);
+  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
+  camera.position.z = isMobile() ? 18.5 : 15.0;
+};
+updateMonumentPlacement();
+scene.add(monument);
+
+const silverMat = new THREE.MeshPhysicalMaterial({
+  color: 0xe4e4e7,
   metalness: 0.94,
-  roughness: 0.16,
-  emissive: 0x78350f,
-  emissiveIntensity: 0.35,
+  roughness: 0.14,
+  clearcoat: 1.0,
   envMapIntensity: 1.6,
 });
-const cyanRingMat = new THREE.MeshPhysicalMaterial({
-  color: 0x38bdf8,
-  metalness: 0.9,
-  roughness: 0.18,
-  emissive: 0x0284c7,
-  emissiveIntensity: 0.45,
+const inkMat = new THREE.MeshPhysicalMaterial({
+  color: 0x111114,
+  metalness: 0.85,
+  roughness: 0.20,
+  clearcoat: 0.9,
+  envMapIntensity: 1.4,
+});
+const crimsonSealMat = new THREE.MeshStandardMaterial({
+  color: 0xdc2626,
+  emissive: 0x991b1b,
+  emissiveIntensity: 0.65,
+  roughness: 0.3,
+  metalness: 0.4,
 });
 
-const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.055, 20, 120), goldRingMat);
-const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.035, 20, 120), cyanRingMat);
-const ring3 = new THREE.Mesh(new THREE.TorusGeometry(4.45, 0.025, 16, 120), obsidianMat);
-ring1.rotation.set(0.65, 0.25, 0);
-ring2.rotation.set(-0.55, 0.75, 0.35);
-ring3.rotation.set(1.15, -0.35, 0.15);
-monument.add(ring1, ring2, ring3);
+// Textured 3D Ronin Medallion using ./assets/channel_logo.jpg
+const texLoader = new THREE.TextureLoader();
+const logoTex = texLoader.load('./assets/channel_logo.jpg');
+logoTex.colorSpace = THREE.SRGBColorSpace;
+logoTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 
-// 3b. 12 Orbiting Obsidian & Gold Diamond Shards
-const eclipseShards = [];
-const shardGeo = new THREE.OctahedronGeometry(0.16, 0);
-for (let i = 0; i < 12; i++) {
-  const s = new THREE.Mesh(shardGeo, i % 2 === 0 ? goldRingMat : cyanRingMat);
-  s.userData = { ang: (i / 12) * Math.PI * 2, rad: 3.55 + (i % 3) * 0.45, spd: 0.25 + (i % 3) * 0.08, tilt: (i % 2 === 0 ? 1 : -1) * 0.4 };
-  monument.add(s);
-  eclipseShards.push(s);
-}
-
-// 4. Deepened Volumetric Rim-Light Shafts Behind Eclipse
-const shaftMat = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  side: THREE.DoubleSide,
-  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xf59e0b) } },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-  `,
-  fragmentShader: `
-    uniform float uTime;
-    uniform vec3 uColor;
-    varying vec2 vUv;
-    void main() {
-      float edge = sin(vUv.x * 3.14159);
-      float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.35, vUv.y);
-      float pulse = 0.72 + 0.28 * sin(uTime * 1.3 + vUv.x * 4.5);
-      vec3 c = mix(uColor, vec3(0.22, 0.74, 0.98), vUv.y * 0.35);
-      gl_FragColor = vec4(c, edge * edge * fade * pulse * 0.19);
-    }
-  `,
+const logoFaceMat = new THREE.MeshStandardMaterial({
+  map: logoTex,
+  roughness: 0.35,
+  metalness: 0.15,
 });
-for (let i = 0; i < 5; i++) {
-  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 18), shaftMat);
-  shaft.position.set(-2.4 + i * 1.2, 1.2, -1.9);
-  shaft.rotation.z = -0.42 + i * 0.21;
-  monument.add(shaft);
+
+const medallion = new THREE.Group();
+const coinRim = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 0.22, 96), inkMat);
+coinRim.rotation.x = Math.PI / 2;
+const frontFace = new THREE.Mesh(new THREE.CircleGeometry(2.04, 96), logoFaceMat);
+frontFace.position.z = 0.115;
+const backFace = new THREE.Mesh(new THREE.CircleGeometry(2.04, 96), logoFaceMat);
+backFace.position.z = -0.115;
+backFace.rotation.y = Math.PI;
+const bezelRing = new THREE.Mesh(new THREE.TorusGeometry(2.16, 0.06, 20, 120), silverMat);
+const sealAccentRing = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.025, 16, 120), crimsonSealMat);
+medallion.add(coinRim, frontFace, backFace, bezelRing, sealAccentRing);
+monument.add(medallion);
+
+// Two Crossed 3D Katanas Behind Medallion
+function buildKatana(angleZ) {
+  const katana = new THREE.Group();
+  const bladeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -1.2, 0),
+    new THREE.Vector3(0.08, 0.8, 0),
+    new THREE.Vector3(0.26, 2.9, 0),
+    new THREE.Vector3(0.46, 4.1, 0),
+  ]);
+  const blade = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 48, 0.055, 12, false), silverMat);
+  blade.scale.set(0.55, 1, 1.5);
+  const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 32), crimsonSealMat);
+  tsuba.position.set(0, -1.22, 0);
+  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.075, 1.15, 24), inkMat);
+  hilt.position.set(0, -1.82, 0);
+  katana.add(blade, tsuba, hilt);
+  katana.position.set(0, -0.5, -0.55);
+  katana.rotation.z = angleZ;
+  return katana;
+}
+const katanaL = buildKatana(0.58);
+const katanaR = buildKatana(-0.58);
+monument.add(katanaL, katanaR);
+
+// Flowing 3D Sumi-e Ink & Silver Ribbons (inspired by windswept ponytail & cloak)
+const ribbons = [];
+for (let i = 0; i < 3; i++) {
+  const pts = [];
+  const rad = 2.95 + i * 0.45;
+  for (let s = 0; s <= 40; s++) {
+    const a = (s / 40) * Math.PI * 1.45 + i * 2.1;
+    pts.push(new THREE.Vector3(
+      Math.cos(a) * rad,
+      Math.sin(a * 1.5) * 1.1 + (i - 1) * 0.65,
+      Math.sin(a) * rad * 0.65
+    ));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const rib = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 96, 0.045 - i * 0.008, 12, false),
+    i === 1 ? silverMat : inkMat
+  );
+  monument.add(rib);
+  ribbons.push(rib);
 }
 
-// 5. Sparse Soft-Glow Solar Embers (no harsh square dots)
-const pCount = 200;
+// 3. Ink-Splatter & Ash Motes
+const pCount = 220;
 const pPos = new Float32Array(pCount * 3);
 const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 34;
+  pPos[i * 3] = (Math.random() - 0.5) * 36;
   pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
   pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
   pPhase[i] = Math.random() * Math.PI * 2;
@@ -470,19 +451,18 @@ pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhase, 1));
 const pMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xfbbf24) } },
+  uniforms: { uTime: bgUniforms.uTime, uColor: { value: new THREE.Color(0xe4e4e7) } },
   vertexShader: `
     attribute float aPhase;
     uniform float uTime;
     varying float vAlpha;
     void main() {
       vec3 pos = position;
-      pos.y += mod(uTime * 0.35 + aPhase * 2.0, 14.0) - 7.0;
-      pos.x += sin(uTime * 0.5 + aPhase) * 0.4;
+      pos.x += mod(uTime * 0.45 + aPhase * 3.0, 24.0) - 12.0;
+      pos.y += sin(uTime * 0.6 + aPhase) * 0.5;
       vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-      gl_PointSize = clamp(20.0 / -mv.z, 2.0, 8.0);
-      vAlpha = 0.4 + 0.6 * sin(uTime * 1.6 + aPhase * 4.0);
+      gl_PointSize = clamp(18.0 / -mv.z, 2.0, 7.0);
+      vAlpha = 0.35 + 0.55 * sin(uTime * 1.4 + aPhase * 4.0);
       gl_Position = projectionMatrix * mv;
     }
   `,
@@ -492,8 +472,8 @@ const pMat = new THREE.ShaderMaterial({
     void main() {
       float d = length(gl_PointCoord - vec2(0.5));
       if (d > 0.5) discard;
-      float soft = pow(1.0 - d * 2.0, 2.2);
-      gl_FragColor = vec4(uColor, soft * vAlpha * 0.75);
+      float soft = pow(1.0 - d * 2.0, 2.0);
+      gl_FragColor = vec4(uColor, soft * vAlpha * 0.72);
     }
   `,
 });
@@ -513,37 +493,32 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
   updateMonumentPlacement();
 });
 
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  coronaUniforms.uTime.value = t;
-  coronaPlane.lookAt(camera.position);
+  bgUniforms.uTime.value = t;
 
-  moonSphere.rotation.y = t * 0.14;
-  ring1.rotation.x = 0.65 + t * 0.24;
-  ring1.rotation.y = 0.25 + t * 0.16;
-  ring2.rotation.y = 0.75 - t * 0.2;
-  ring2.rotation.z = 0.35 + t * 0.15;
-  ring3.rotation.x = 1.15 - t * 0.12;
-  ring3.rotation.z = 0.15 + t * 0.18;
+  medallion.rotation.y = Math.sin(t * 0.55) * 0.34 + normX * 0.25;
+  medallion.rotation.x = Math.cos(t * 0.45) * 0.08 - normY * 0.14;
+  monument.position.y = (isMobile() ? 0.35 : 0.1) + Math.sin(t * 1.05) * 0.14;
 
-  eclipseShards.forEach((s) => {
-    const a = s.userData.ang + t * s.userData.spd;
-    s.position.set(Math.cos(a) * s.userData.rad, Math.sin(a) * s.userData.rad * s.userData.tilt, Math.sin(a) * s.userData.rad * 0.55);
-    s.rotation.y = t * 1.6;
-    s.rotation.x = t * 1.1;
+  katanaL.rotation.z = 0.58 + Math.sin(t * 0.7) * 0.04;
+  katanaR.rotation.z = -0.58 - Math.sin(t * 0.7) * 0.04;
+
+  ribbons.forEach((r, idx) => {
+    r.rotation.y = t * (0.22 + idx * 0.08) * (idx % 2 === 0 ? 1 : -1);
+    r.rotation.z = Math.sin(t * 0.5 + idx) * 0.18;
   });
 
-  particles.rotation.y = t * 0.018;
-  camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
-  camera.position.y += (0.5 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
+  particles.rotation.y = t * 0.015;
+  camera.position.x += (normX * 1.2 - camera.position.x) * 0.045;
+  camera.position.y += (0.4 + normY * 0.7 - scrollRatio * 2.4 - camera.position.y) * 0.045;
   camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
 
-  composer.render();
+  renderer.render(scene, camera);
   requestAnimationFrame(animate3D);
 }
 animate3D();
@@ -556,27 +531,25 @@ function applyTheme(mode) {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
   if (mode === 'light') {
-    coronaUniforms.uLightMode.value = 1.0;
-    scene.background.setHex(0xf8fafc);
-    scene.fog.color.setHex(0xf8fafc);
-    envScene.background.setHex(0xe2e8f0);
+    bgUniforms.uLightMode.value = 1.0;
+    scene.background.setHex(0xf4f2ed);
+    scene.fog.color.setHex(0xf4f2ed);
+    envScene.background.setHex(0xe4e0d8);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    obsidianMat.color.setHex(0x1e293b);
-    bloomPass.strength = 0.25;
-    pMat.uniforms.uColor.value.setHex(0xd97706);
+    inkMat.color.setHex(0x18181b);
+    pMat.uniforms.uColor.value.setHex(0x18181b);
   } else {
-    coronaUniforms.uLightMode.value = 0.0;
-    scene.background.setHex(0x05070e);
-    scene.fog.color.setHex(0x05070e);
-    envScene.background.setHex(0x070a14);
+    bgUniforms.uLightMode.value = 0.0;
+    scene.background.setHex(0x070709);
+    scene.fog.color.setHex(0x070709);
+    envScene.background.setHex(0x0b0b0e);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    obsidianMat.color.setHex(0x0b0f1c);
-    bloomPass.strength = 0.55;
-    pMat.uniforms.uColor.value.setHex(0xfbbf24);
+    inkMat.color.setHex(0x111114);
+    pMat.uniforms.uColor.value.setHex(0xe4e4e7);
   }
 }
 
