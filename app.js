@@ -257,7 +257,7 @@ gsap.registerPlugin(ScrollTrigger);
 function bindCursorTargets() {}
 
 // ============================================================================
-// 4. ECLIPSE RIM-LIGHT SHADER STUDIO (3D SOLAR ECLIPSE + GLSL CORONA + BLOOM)
+// 4. AURORA PRISM SHADER STUDIO (GLSL AURORA WAVE + 3D IRIDESCENT PRISM)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -267,21 +267,21 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05070e);
-scene.fog = new THREE.FogExp2(0x05070e, 0.020);
+scene.background = new THREE.Color(0x04060c);
+scene.fog = new THREE.FogExp2(0x04060c, 0.018);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
 const isMobile = () => window.innerWidth <= 760;
-camera.position.set(0, 0.5, isMobile() ? 18.0 : 15.0);
+camera.position.set(0, 0.4, isMobile() ? 18.0 : 15.0);
 
-// Post-Processing Pipeline (Eclipse Shader Bloom)
+// Post-Processing Bloom
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.55,
+  0.52,
   0.60,
-  0.72
+  0.70
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
@@ -289,60 +289,37 @@ composer.addPass(new OutputPass());
 // Procedural PMREM Studio Reflections
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene();
-envScene.background = new THREE.Color(0x070a14);
+envScene.background = new THREE.Color(0x060914);
 const stripGeo = new THREE.PlaneGeometry(18, 4);
-const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide }));
+const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide }));
 s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
-const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide }));
 s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
-const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
+const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide }));
 s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
 envScene.add(s1, s2, s3);
 let envRT = pmrem.fromScene(envScene, 0.04);
 scene.environment = envRT.texture;
 
-// Rim & Key Lighting
-const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x090d16, 0.9);
-const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
+const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x090d16, 1.0);
+const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.4);
 keyLight.position.set(6, 8, 9);
-const rimAmber = new THREE.PointLight(0xf59e0b, 48, 42);
-rimAmber.position.set(4.5, 1.5, -3.5);
-const rimCyan = new THREE.PointLight(0x38bdf8, 34, 38);
-rimCyan.position.set(-6, -3, 4);
-scene.add(hemiLight, keyLight, rimAmber, rimCyan);
+const cyanLight = new THREE.PointLight(0x22d3ee, 44, 40);
+cyanLight.position.set(5, 3, 4);
+const violetLight = new THREE.PointLight(0xa855f7, 38, 40);
+violetLight.position.set(-5, -3, 3);
+scene.add(hemiLight, keyLight, cyanLight, violetLight);
 
-// 1. Monument Placement (framed to the right on desktop so hero text stays razor-sharp)
-const monument = new THREE.Group();
-const updateMonumentPlacement = () => {
-  monument.position.set(window.innerWidth > 900 ? 4.4 : 0, isMobile() ? 0.45 : 0.1, 0);
-  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
-  camera.position.z = isMobile() ? 18.0 : 15.0;
-};
-updateMonumentPlacement();
-scene.add(monument);
-
-// Smooth Dark Obsidian Moon Sphere (Eclipsing Core)
-const obsidianMat = new THREE.MeshPhysicalMaterial({
-  color: 0x0b0f1c,
-  metalness: 0.92,
-  roughness: 0.16,
-  clearcoat: 1.0,
-  clearcoatRoughness: 0.08,
-  envMapIntensity: 1.5,
-});
-const moonSphere = new THREE.Mesh(new THREE.SphereGeometry(2.25, 64, 64), obsidianMat);
-monument.add(moonSphere);
-
-// 2. Custom GLSL Solar Eclipse Corona Shader Behind Sphere
-const coronaUniforms = {
+// 1. Custom GLSL Mouse-Reactive Aurora Wave Backdrop
+const auroraUniforms = {
   uTime: { value: 0 },
+  uMouse: { value: new THREE.Vector2(0, 0) },
   uLightMode: { value: 0 },
 };
-const coronaMat = new THREE.ShaderMaterial({
+const auroraMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  uniforms: coronaUniforms,
+  uniforms: auroraUniforms,
   vertexShader: `
     varying vec2 vUv;
     void main() {
@@ -352,114 +329,84 @@ const coronaMat = new THREE.ShaderMaterial({
   `,
   fragmentShader: `
     uniform float uTime;
+    uniform vec2 uMouse;
     uniform float uLightMode;
     varying vec2 vUv;
 
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float noise(vec2 p) {
-      vec2 i = floor(p); vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    float wave(vec2 uv, float freq, float spd, float amp) {
+      return sin(uv.x * freq + uTime * spd + uMouse.x * 1.4) * amp
+           + cos(uv.x * (freq * 0.6) - uTime * (spd * 0.8)) * (amp * 0.6);
     }
 
     void main() {
-      vec2 uv = vUv * 2.0 - 1.0;
-      float r = length(uv);
-      float ang = atan(uv.y, uv.x);
+      vec2 uv = vUv;
+      float w1 = exp(-abs(uv.y - (0.52 + wave(uv, 4.2, 0.55, 0.09))) * 8.0);
+      float w2 = exp(-abs(uv.y - (0.44 + wave(uv + 0.3, 3.1, -0.42, 0.11))) * 7.0);
+      float w3 = exp(-abs(uv.y - (0.60 + wave(uv + 0.7, 5.4, 0.35, 0.07))) * 9.0);
 
-      // Sharp glowing eclipse rim around r = 0.43
-      float rim = exp(-abs(r - 0.43) * 18.0);
-      float outerHalo = exp(-max(r - 0.43, 0.0) * 4.5) * step(0.41, r);
-      float plasma = noise(vec2(ang * 3.0 + uTime * 0.35, r * 6.0 - uTime * 0.5));
-      float rays = 0.75 + 0.25 * sin(ang * 8.0 + uTime * 0.7 + plasma * 3.0);
+      vec3 cCyan = vec3(0.13, 0.83, 0.93);
+      vec3 cViolet = vec3(0.66, 0.33, 0.97);
+      vec3 cEmerald = vec3(0.20, 0.83, 0.60);
 
-      vec3 goldCol = vec3(1.0, 0.68, 0.16);
-      vec3 cyanCol = vec3(0.22, 0.74, 0.98);
-      vec3 col = mix(goldCol, cyanCol, 0.22 + 0.22 * sin(ang * 2.0 - uTime * 0.4));
-
-      float alpha = (rim * 1.1 + outerHalo * 0.65 * rays) * (1.0 - smoothstep(0.75, 1.0, r));
-      alpha *= mix(1.0, 0.65, uLightMode);
-      gl_FragColor = vec4(col * (1.2 + rim * 0.8), alpha);
+      vec3 col = cCyan * w1 * 0.55 + cViolet * w2 * 0.55 + cEmerald * w3 * 0.45;
+      float alpha = clamp((w1 + w2 + w3) * 0.42, 0.0, 0.78) * mix(1.0, 0.32, uLightMode);
+      gl_FragColor = vec4(col, alpha);
     }
   `,
 });
-const coronaPlane = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), coronaMat);
-coronaPlane.position.z = -0.35;
-monument.add(coronaPlane);
+const auroraPlane = new THREE.Mesh(new THREE.PlaneGeometry(52, 28), auroraMat);
+auroraPlane.position.set(0, 0.5, -14);
+scene.add(auroraPlane);
 
-// 3. Sleek Tilted Gold & Titanium Gyroscope Rings
-const goldRingMat = new THREE.MeshPhysicalMaterial({
-  color: 0xfbbf24,
-  metalness: 0.94,
-  roughness: 0.16,
-  emissive: 0x78350f,
-  emissiveIntensity: 0.35,
-  envMapIntensity: 1.6,
+// 2. Floating 3D Iridescent Crystal Prism & Orbital Rings (framed on right)
+const monument = new THREE.Group();
+const updateMonumentPlacement = () => {
+  monument.position.set(window.innerWidth > 900 ? 4.3 : 0, isMobile() ? 0.35 : 0.1, 0);
+  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
+  camera.position.z = isMobile() ? 18.0 : 15.0;
+};
+updateMonumentPlacement();
+scene.add(monument);
+
+const prismMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0f172a,
+  metalness: 0.88,
+  roughness: 0.10,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.06,
+  iridescence: 1.0,
+  iridescenceIOR: 1.4,
+  envMapIntensity: 1.7,
 });
-const cyanRingMat = new THREE.MeshPhysicalMaterial({
-  color: 0x38bdf8,
+const cyanMat = new THREE.MeshPhysicalMaterial({
+  color: 0x22d3ee,
   metalness: 0.9,
-  roughness: 0.18,
-  emissive: 0x0284c7,
-  emissiveIntensity: 0.45,
+  roughness: 0.15,
+  emissive: 0x0891b2,
+  emissiveIntensity: 0.55,
+});
+const violetMat = new THREE.MeshPhysicalMaterial({
+  color: 0xc084fc,
+  metalness: 0.9,
+  roughness: 0.15,
+  emissive: 0x7e22ce,
+  emissiveIntensity: 0.5,
 });
 
-const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.055, 20, 120), goldRingMat);
-const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.035, 20, 120), cyanRingMat);
-const ring3 = new THREE.Mesh(new THREE.TorusGeometry(4.45, 0.025, 16, 120), obsidianMat);
-ring1.rotation.set(0.65, 0.25, 0);
-ring2.rotation.set(-0.55, 0.75, 0.35);
-ring3.rotation.set(1.15, -0.35, 0.15);
-monument.add(ring1, ring2, ring3);
+const outerPrism = new THREE.Mesh(new THREE.OctahedronGeometry(2.35, 0), prismMat);
+const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 2), cyanMat);
+const ringA = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.045, 20, 120), cyanMat);
+const ringB = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.035, 20, 120), violetMat);
+ringA.rotation.set(0.65, 0.25, 0);
+ringB.rotation.set(-0.6, 0.8, 0.35);
+monument.add(outerPrism, innerCore, ringA, ringB);
 
-// 3b. 12 Orbiting Obsidian & Gold Diamond Shards
-const eclipseShards = [];
-const shardGeo = new THREE.OctahedronGeometry(0.16, 0);
-for (let i = 0; i < 12; i++) {
-  const s = new THREE.Mesh(shardGeo, i % 2 === 0 ? goldRingMat : cyanRingMat);
-  s.userData = { ang: (i / 12) * Math.PI * 2, rad: 3.55 + (i % 3) * 0.45, spd: 0.25 + (i % 3) * 0.08, tilt: (i % 2 === 0 ? 1 : -1) * 0.4 };
-  monument.add(s);
-  eclipseShards.push(s);
-}
-
-// 4. Deepened Volumetric Rim-Light Shafts Behind Eclipse
-const shaftMat = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  side: THREE.DoubleSide,
-  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xf59e0b) } },
-  vertexShader: `
-    varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-  `,
-  fragmentShader: `
-    uniform float uTime;
-    uniform vec3 uColor;
-    varying vec2 vUv;
-    void main() {
-      float edge = sin(vUv.x * 3.14159);
-      float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.35, vUv.y);
-      float pulse = 0.72 + 0.28 * sin(uTime * 1.3 + vUv.x * 4.5);
-      vec3 c = mix(uColor, vec3(0.22, 0.74, 0.98), vUv.y * 0.35);
-      gl_FragColor = vec4(c, edge * edge * fade * pulse * 0.19);
-    }
-  `,
-});
-for (let i = 0; i < 5; i++) {
-  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 18), shaftMat);
-  shaft.position.set(-2.4 + i * 1.2, 1.2, -1.9);
-  shaft.rotation.z = -0.42 + i * 0.21;
-  monument.add(shaft);
-}
-
-// 5. Sparse Soft-Glow Solar Embers (no harsh square dots)
-const pCount = 200;
+// 3. Soft-Glow Aurora Motes
+const pCount = 220;
 const pPos = new Float32Array(pCount * 3);
 const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 34;
+  pPos[i * 3] = (Math.random() - 0.5) * 36;
   pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
   pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
   pPhase[i] = Math.random() * Math.PI * 2;
@@ -471,18 +418,18 @@ const pMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
-  uniforms: { uTime: coronaUniforms.uTime, uColor: { value: new THREE.Color(0xfbbf24) } },
+  uniforms: { uTime: auroraUniforms.uTime, uColor: { value: new THREE.Color(0x22d3ee) } },
   vertexShader: `
     attribute float aPhase;
     uniform float uTime;
     varying float vAlpha;
     void main() {
       vec3 pos = position;
-      pos.y += mod(uTime * 0.35 + aPhase * 2.0, 14.0) - 7.0;
-      pos.x += sin(uTime * 0.5 + aPhase) * 0.4;
+      pos.y += mod(uTime * 0.32 + aPhase * 2.0, 14.0) - 7.0;
+      pos.x += sin(uTime * 0.45 + aPhase) * 0.45;
       vec4 mv = modelViewMatrix * vec4(pos, 1.0);
       gl_PointSize = clamp(20.0 / -mv.z, 2.0, 8.0);
-      vAlpha = 0.4 + 0.6 * sin(uTime * 1.6 + aPhase * 4.0);
+      vAlpha = 0.4 + 0.6 * sin(uTime * 1.5 + aPhase * 4.0);
       gl_Position = projectionMatrix * mv;
     }
   `,
@@ -493,7 +440,7 @@ const pMat = new THREE.ShaderMaterial({
       float d = length(gl_PointCoord - vec2(0.5));
       if (d > 0.5) discard;
       float soft = pow(1.0 - d * 2.0, 2.2);
-      gl_FragColor = vec4(uColor, soft * vAlpha * 0.75);
+      gl_FragColor = vec4(uColor, soft * vAlpha * 0.72);
     }
   `,
 });
@@ -504,6 +451,7 @@ let normX = 0, normY = 0, scrollRatio = 0;
 window.addEventListener('mousemove', (e) => {
   normX = (e.clientX / window.innerWidth) * 2 - 1;
   normY = -(e.clientY / window.innerHeight) * 2 + 1;
+  auroraUniforms.uMouse.value.set(normX, normY);
 });
 window.addEventListener('scroll', () => {
   const maxS = Math.max(1, document.body.scrollHeight - window.innerHeight);
@@ -520,27 +468,20 @@ window.addEventListener('resize', () => {
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  coronaUniforms.uTime.value = t;
-  coronaPlane.lookAt(camera.position);
+  auroraUniforms.uTime.value = t;
 
-  moonSphere.rotation.y = t * 0.14;
-  ring1.rotation.x = 0.65 + t * 0.24;
-  ring1.rotation.y = 0.25 + t * 0.16;
-  ring2.rotation.y = 0.75 - t * 0.2;
-  ring2.rotation.z = 0.35 + t * 0.15;
-  ring3.rotation.x = 1.15 - t * 0.12;
-  ring3.rotation.z = 0.15 + t * 0.18;
+  outerPrism.rotation.y = t * 0.25;
+  outerPrism.rotation.x = Math.sin(t * 0.35) * 0.22;
+  innerCore.rotation.y = -t * 0.45;
+  ringA.rotation.x = 0.65 + t * 0.24;
+  ringA.rotation.y = 0.25 + t * 0.16;
+  ringB.rotation.y = 0.8 - t * 0.20;
+  ringB.rotation.z = 0.35 + t * 0.14;
+  monument.position.y = (isMobile() ? 0.35 : 0.1) + Math.sin(t * 1.1) * 0.14;
 
-  eclipseShards.forEach((s) => {
-    const a = s.userData.ang + t * s.userData.spd;
-    s.position.set(Math.cos(a) * s.userData.rad, Math.sin(a) * s.userData.rad * s.userData.tilt, Math.sin(a) * s.userData.rad * 0.55);
-    s.rotation.y = t * 1.6;
-    s.rotation.x = t * 1.1;
-  });
-
-  particles.rotation.y = t * 0.018;
+  particles.rotation.y = t * 0.02;
   camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
-  camera.position.y += (0.5 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
+  camera.position.y += (0.4 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
   camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
 
   composer.render();
@@ -556,27 +497,27 @@ function applyTheme(mode) {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
   if (mode === 'light') {
-    coronaUniforms.uLightMode.value = 1.0;
+    auroraUniforms.uLightMode.value = 1.0;
     scene.background.setHex(0xf8fafc);
     scene.fog.color.setHex(0xf8fafc);
     envScene.background.setHex(0xe2e8f0);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    obsidianMat.color.setHex(0x1e293b);
-    bloomPass.strength = 0.25;
-    pMat.uniforms.uColor.value.setHex(0xd97706);
+    prismMat.color.setHex(0x1e293b);
+    bloomPass.strength = 0.24;
+    pMat.uniforms.uColor.value.setHex(0x0284c7);
   } else {
-    coronaUniforms.uLightMode.value = 0.0;
-    scene.background.setHex(0x05070e);
-    scene.fog.color.setHex(0x05070e);
-    envScene.background.setHex(0x070a14);
+    auroraUniforms.uLightMode.value = 0.0;
+    scene.background.setHex(0x04060c);
+    scene.fog.color.setHex(0x04060c);
+    envScene.background.setHex(0x060914);
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    obsidianMat.color.setHex(0x0b0f1c);
-    bloomPass.strength = 0.55;
-    pMat.uniforms.uColor.value.setHex(0xfbbf24);
+    prismMat.color.setHex(0x0f172a);
+    bloomPass.strength = 0.52;
+    pMat.uniforms.uColor.value.setHex(0x22d3ee);
   }
 }
 
