@@ -257,7 +257,7 @@ gsap.registerPlugin(ScrollTrigger);
 function bindCursorTargets() {}
 
 // ============================================================================
-// 4. AURORA PRISM SHADER STUDIO (GLSL AURORA WAVE + 3D IRIDESCENT PRISM)
+// 4. CRIMSON OBSIDIAN CALDERA (3D FLOWING SHADER TERRAIN + FLOATING OBELISKS)
 // ============================================================================
 const canvas = document.getElementById('webgl-bg');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -267,161 +267,153 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x04060c);
-scene.fog = new THREE.FogExp2(0x04060c, 0.018);
+scene.background = new THREE.Color(0x070406);
+scene.fog = new THREE.FogExp2(0x070406, 0.024);
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
 const isMobile = () => window.innerWidth <= 760;
-camera.position.set(0, 0.4, isMobile() ? 18.0 : 15.0);
+camera.position.set(0, 4.2, isMobile() ? 20.0 : 16.0);
 
 // Post-Processing Bloom
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.52,
-  0.60,
-  0.70
+  0.58,
+  0.55,
+  0.68
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-// Procedural PMREM Studio Reflections
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envScene = new THREE.Scene();
-envScene.background = new THREE.Color(0x060914);
-const stripGeo = new THREE.PlaneGeometry(18, 4);
-const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide }));
-s1.position.set(0, 8, 6); s1.lookAt(0, 0, 0);
-const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide }));
-s2.position.set(-10, -4, 4); s2.lookAt(0, 0, 0);
-const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide }));
-s3.position.set(10, 2, -6); s3.lookAt(0, 0, 0);
-envScene.add(s1, s2, s3);
-let envRT = pmrem.fromScene(envScene, 0.04);
-scene.environment = envRT.texture;
+// Lighting
+const hemiLight = new THREE.HemisphereLight(0xf97316, 0x14060a, 0.9);
+const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
+keyLight.position.set(8, 12, 6);
+const crimsonGlow = new THREE.PointLight(0xef4444, 48, 45);
+crimsonGlow.position.set(4, 2, -2);
+const emberGlow = new THREE.PointLight(0xf97316, 36, 40);
+emberGlow.position.set(-5, 3, 4);
+scene.add(hemiLight, keyLight, crimsonGlow, emberGlow);
 
-const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x090d16, 1.0);
-const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.4);
-keyLight.position.set(6, 8, 9);
-const cyanLight = new THREE.PointLight(0x22d3ee, 44, 40);
-cyanLight.position.set(5, 3, 4);
-const violetLight = new THREE.PointLight(0xa855f7, 38, 40);
-violetLight.position.set(-5, -3, 3);
-scene.add(hemiLight, keyLight, cyanLight, violetLight);
-
-// 1. Custom GLSL 3D Vertex-Displaced Aurora Wave Mesh (True 3D Motion)
-const auroraUniforms = {
+// 1. Custom GLSL 3D Sculpted Flowing Obsidian & Magma Terrain
+const terrainUniforms = {
   uTime: { value: 0 },
   uMouse: { value: new THREE.Vector2(0, 0) },
   uLightMode: { value: 0 },
 };
-const auroraMat = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
+
+const terrainMat = new THREE.ShaderMaterial({
+  uniforms: terrainUniforms,
   side: THREE.DoubleSide,
-  uniforms: auroraUniforms,
   vertexShader: `
     uniform float uTime;
     uniform vec2 uMouse;
-    varying vec2 vUv;
-    varying float vElev;
+    varying float vHeight;
+    varying vec3 vWorldPos;
+
+    float waveH(vec2 p) {
+      float w1 = sin(p.x * 0.24 + uTime * 0.55 + uMouse.x * 0.8) * 1.35;
+      float w2 = cos(p.y * 0.28 - uTime * 0.45 + uMouse.y * 0.6) * 1.15;
+      float w3 = sin((p.x + p.y) * 0.42 + uTime * 0.7) * 0.55;
+      return w1 + w2 + w3;
+    }
+
     void main() {
-      vUv = uv;
       vec3 pos = position;
-      float waveZ = sin(pos.x * 0.22 + uTime * 0.8 + uMouse.x * 1.5) * 2.2
-                  + cos(pos.y * 0.28 - uTime * 0.6 + uMouse.y) * 1.6;
-      pos.z += waveZ;
-      vElev = waveZ;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      float h = waveH(pos.xy);
+      pos.z += h;
+      vHeight = h;
+      vec4 wp = modelMatrix * vec4(pos, 1.0);
+      vWorldPos = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
     }
   `,
   fragmentShader: `
-    uniform float uTime;
-    uniform vec2 uMouse;
     uniform float uLightMode;
-    varying vec2 vUv;
-    varying float vElev;
-
-    float wave(vec2 uv, float freq, float spd, float amp) {
-      return sin(uv.x * freq + uTime * spd + uMouse.x * 1.4) * amp
-           + cos(uv.x * (freq * 0.6) - uTime * (spd * 0.8)) * (amp * 0.6);
-    }
+    varying float vHeight;
+    varying vec3 vWorldPos;
 
     void main() {
-      vec2 uv = vUv;
-      float w1 = exp(-abs(uv.y - (0.52 + wave(uv, 4.2, 0.55, 0.09))) * 8.0);
-      float w2 = exp(-abs(uv.y - (0.44 + wave(uv + 0.3, 3.1, -0.42, 0.11))) * 7.0);
-      float w3 = exp(-abs(uv.y - (0.60 + wave(uv + 0.7, 5.4, 0.35, 0.07))) * 9.0);
+      float crest = smoothstep(-2.4, 2.4, vHeight);
+      // Obsidian peaks with glowing molten crimson-amber veins in the valleys
+      vec3 valleyCol = mix(vec3(0.95, 0.18, 0.08), vec3(0.98, 0.55, 0.12), smoothstep(-2.5, -0.4, vHeight));
+      vec3 peakCol = mix(vec3(0.05, 0.03, 0.05), vec3(0.88, 0.85, 0.86), uLightMode);
+      vec3 col = mix(valleyCol * 1.35, peakCol, smoothstep(0.15, 0.75, crest));
 
-      vec3 cCyan = vec3(0.13, 0.83, 0.93);
-      vec3 cViolet = vec3(0.66, 0.33, 0.97);
-      vec3 cEmerald = vec3(0.20, 0.83, 0.60);
+      // Subtle wireframe contour lines along height bands
+      float band = abs(fract(vHeight * 1.6) - 0.5);
+      float line = 1.0 - smoothstep(0.0, 0.06, band);
+      col += vec3(0.98, 0.35, 0.15) * line * 0.28 * (1.0 - uLightMode * 0.6);
 
-      vec3 col = cCyan * w1 * 0.55 + cViolet * w2 * 0.55 + cEmerald * w3 * 0.45;
-      col += vec3(0.08, 0.18, 0.32) * smoothstep(-2.0, 3.0, vElev) * 0.25;
-      float alpha = clamp((w1 + w2 + w3) * 0.44, 0.0, 0.82) * mix(1.0, 0.32, uLightMode);
-      gl_FragColor = vec4(col, alpha);
+      float distFade = 1.0 - smoothstep(16.0, 40.0, length(vWorldPos.xz));
+      vec3 bg = mix(vec3(0.027, 0.015, 0.023), vec3(1.0, 0.98, 0.97), uLightMode);
+      col = mix(bg, col, distFade);
+      gl_FragColor = vec4(col, 1.0);
     }
   `,
 });
-const auroraPlane = new THREE.Mesh(new THREE.PlaneGeometry(54, 28, 84, 42), auroraMat);
-auroraPlane.position.set(0, 0.5, -14);
-scene.add(auroraPlane);
 
-// 2. Floating 3D Iridescent Crystal Prism & Orbital Rings (framed on right)
-const monument = new THREE.Group();
-const updateMonumentPlacement = () => {
-  monument.position.set(window.innerWidth > 900 ? 4.3 : 0, isMobile() ? 0.35 : 0.1, 0);
-  monument.scale.setScalar(isMobile() ? 0.62 : 1.0);
-  camera.position.z = isMobile() ? 18.0 : 15.0;
+const terrainMesh = new THREE.Mesh(new THREE.PlaneGeometry(72, 54, 128, 96), terrainMat);
+terrainMesh.rotation.x = -Math.PI / 2.05;
+terrainMesh.position.set(0, -2.6, -4);
+scene.add(terrainMesh);
+
+// 2. Floating Hexagonal Obsidian Monoliths with Glowing Crimson Cores
+const monolithGroup = new THREE.Group();
+const updatePlacement = () => {
+  monolithGroup.position.set(window.innerWidth > 900 ? 4.2 : 0, 0, 0);
+  monolithGroup.scale.setScalar(isMobile() ? 0.68 : 1.0);
+  camera.position.z = isMobile() ? 20.0 : 16.0;
 };
-updateMonumentPlacement();
-scene.add(monument);
+updatePlacement();
+scene.add(monolithGroup);
 
-const prismMat = new THREE.MeshPhysicalMaterial({
-  color: 0x334155,
-  metalness: 0.90,
-  roughness: 0.08,
-  clearcoat: 1.0,
-  clearcoatRoughness: 0.05,
-  iridescence: 1.0,
-  iridescenceIOR: 1.45,
-  envMapIntensity: 1.9,
+const obsidianMat = new THREE.MeshPhysicalMaterial({
+  color: 0x160c10,
+  metalness: 0.88,
+  roughness: 0.22,
+  clearcoat: 0.9,
 });
-const cyanMat = new THREE.MeshPhysicalMaterial({
-  color: 0x22d3ee,
-  metalness: 0.9,
-  roughness: 0.15,
-  emissive: 0x0891b2,
-  emissiveIntensity: 0.55,
-});
-const violetMat = new THREE.MeshPhysicalMaterial({
-  color: 0xc084fc,
-  metalness: 0.9,
-  roughness: 0.15,
-  emissive: 0x7e22ce,
-  emissiveIntensity: 0.5,
+const magmaMat = new THREE.MeshStandardMaterial({
+  color: 0xf97316,
+  emissive: 0xef4444,
+  emissiveIntensity: 2.6,
+  roughness: 0.2,
 });
 
-const outerPrism = new THREE.Mesh(new THREE.TorusKnotGeometry(1.75, 0.44, 300, 64, 2, 3), prismMat);
-const innerCore = new THREE.Mesh(new THREE.SphereGeometry(0.95, 64, 64), cyanMat);
-const ringA = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.045, 24, 160), cyanMat);
-const ringB = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.035, 24, 160), violetMat);
-const ringC = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.025, 24, 160), prismMat);
-ringA.rotation.set(0.65, 0.25, 0);
-ringB.rotation.set(-0.6, 0.8, 0.35);
-ringC.rotation.set(1.1, -0.4, 0.2);
-monument.add(outerPrism, innerCore, ringA, ringB, ringC);
+const obelisks = [];
+const obeliskSpecs = [
+  { x: 0.0, y: 1.3, z: 0.0, rTop: 0.45, rBot: 0.72, h: 4.4, spd: 0.9 },
+  { x: -2.2, y: 0.5, z: 1.4, rTop: 0.30, rBot: 0.48, h: 3.0, spd: 1.2 },
+  { x: 2.3, y: 0.8, z: -1.2, rTop: 0.32, rBot: 0.52, h: 3.4, spd: 1.05 },
+  { x: 1.1, y: 2.1, z: -2.6, rTop: 0.22, rBot: 0.38, h: 2.6, spd: 1.35 },
+  { x: -1.4, y: 1.8, z: -2.2, rTop: 0.24, rBot: 0.40, h: 2.8, spd: 1.15 },
+];
+obeliskSpecs.forEach((sp, idx) => {
+  const g = new THREE.Group();
+  g.position.set(sp.x, sp.y, sp.z);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop, sp.rBot, sp.h, 6), obsidianMat);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop * 1.03, sp.rBot * 1.03, sp.h * 0.16, 6), magmaMat);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(sp.rTop, 0.75, 6), obsidianMat);
+  cap.position.y = sp.h * 0.5 + 0.375;
+  const baseTip = new THREE.Mesh(new THREE.ConeGeometry(sp.rBot, 0.85, 6), obsidianMat);
+  baseTip.rotation.x = Math.PI;
+  baseTip.position.y = -sp.h * 0.5 - 0.425;
+  g.add(body, core, cap, baseTip);
+  g.userData = { baseY: sp.y, spd: sp.spd, phase: idx * 1.3 };
+  monolithGroup.add(g);
+  obelisks.push(g);
+});
 
-// 3. Soft-Glow Aurora Motes
-const pCount = 220;
+// 3. Rising Ember Sparks
+const pCount = 240;
 const pPos = new Float32Array(pCount * 3);
 const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
-  pPos[i * 3] = (Math.random() - 0.5) * 36;
-  pPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
-  pPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+  pPos[i * 3] = (Math.random() - 0.5) * 38;
+  pPos[i * 3 + 1] = Math.random() * 14 - 3;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
   pPhase[i] = Math.random() * Math.PI * 2;
 }
 const pGeo = new THREE.BufferGeometry();
@@ -431,18 +423,18 @@ const pMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
-  uniforms: { uTime: auroraUniforms.uTime, uColor: { value: new THREE.Color(0x22d3ee) } },
+  uniforms: { uTime: terrainUniforms.uTime, uColor: { value: new THREE.Color(0xf97316) } },
   vertexShader: `
     attribute float aPhase;
     uniform float uTime;
     varying float vAlpha;
     void main() {
       vec3 pos = position;
-      pos.y += mod(uTime * 0.32 + aPhase * 2.0, 14.0) - 7.0;
-      pos.x += sin(uTime * 0.45 + aPhase) * 0.45;
+      pos.y += mod(uTime * 0.75 + aPhase * 2.5, 14.0) - 5.0;
+      pos.x += sin(uTime * 0.9 + aPhase) * 0.45;
       vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-      gl_PointSize = clamp(20.0 / -mv.z, 2.0, 8.0);
-      vAlpha = 0.4 + 0.6 * sin(uTime * 1.5 + aPhase * 4.0);
+      gl_PointSize = clamp(22.0 / -mv.z, 2.0, 8.0);
+      vAlpha = 0.45 + 0.55 * sin(uTime * 2.2 + aPhase * 4.0);
       gl_Position = projectionMatrix * mv;
     }
   `,
@@ -453,18 +445,17 @@ const pMat = new THREE.ShaderMaterial({
       float d = length(gl_PointCoord - vec2(0.5));
       if (d > 0.5) discard;
       float soft = pow(1.0 - d * 2.0, 2.2);
-      gl_FragColor = vec4(uColor, soft * vAlpha * 0.72);
+      gl_FragColor = vec4(uColor, soft * vAlpha * 0.85);
     }
   `,
 });
-const particles = new THREE.Points(pGeo, pMat);
-scene.add(particles);
+scene.add(new THREE.Points(pGeo, pMat));
 
 let normX = 0, normY = 0, scrollRatio = 0;
 window.addEventListener('mousemove', (e) => {
   normX = (e.clientX / window.innerWidth) * 2 - 1;
   normY = -(e.clientY / window.innerHeight) * 2 + 1;
-  auroraUniforms.uMouse.value.set(normX, normY);
+  terrainUniforms.uMouse.value.set(normX, normY);
 });
 window.addEventListener('scroll', () => {
   const maxS = Math.max(1, document.body.scrollHeight - window.innerHeight);
@@ -475,29 +466,22 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setSize(window.innerWidth, window.innerHeight);
-  updateMonumentPlacement();
+  updatePlacement();
 });
 
 const clock = new THREE.Clock();
 function animate3D() {
   const t = clock.getElapsedTime();
-  auroraUniforms.uTime.value = t;
+  terrainUniforms.uTime.value = t;
 
-  outerPrism.rotation.y = t * 0.25;
-  outerPrism.rotation.x = Math.sin(t * 0.35) * 0.22;
-  innerCore.rotation.y = -t * 0.45;
-  ringA.rotation.x = 0.65 + t * 0.28;
-  ringA.rotation.y = 0.25 + t * 0.18;
-  ringB.rotation.y = 0.8 - t * 0.24;
-  ringB.rotation.z = 0.35 + t * 0.16;
-  ringC.rotation.x = 1.1 - t * 0.16;
-  ringC.rotation.z = 0.2 + t * 0.22;
-  monument.position.y = (isMobile() ? 0.35 : 0.1) + Math.sin(t * 1.1) * 0.14;
+  obelisks.forEach((ob) => {
+    ob.position.y = ob.userData.baseY + Math.sin(t * ob.userData.spd + ob.userData.phase) * 0.32;
+    ob.rotation.y = t * 0.22 + ob.userData.phase;
+  });
 
-  particles.rotation.y = t * 0.02;
-  camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
-  camera.position.y += (0.4 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
-  camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
+  camera.position.x += (normX * 1.4 - camera.position.x) * 0.045;
+  camera.position.y += (4.2 + normY * 0.8 - scrollRatio * 2.6 - camera.position.y) * 0.045;
+  camera.lookAt(monolithGroup.position.x * 0.42, 0.4 - scrollRatio * 1.4, 0);
 
   composer.render();
   requestAnimationFrame(animate3D);
@@ -512,27 +496,19 @@ function applyTheme(mode) {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
   if (mode === 'light') {
-    auroraUniforms.uLightMode.value = 1.0;
-    scene.background.setHex(0xf8fafc);
-    scene.fog.color.setHex(0xf8fafc);
-    envScene.background.setHex(0xe2e8f0);
-    envRT.dispose();
-    envRT = pmrem.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
-    prismMat.color.setHex(0x1e293b);
-    bloomPass.strength = 0.24;
-    pMat.uniforms.uColor.value.setHex(0x0284c7);
+    terrainUniforms.uLightMode.value = 1.0;
+    scene.background.setHex(0xfffaf8);
+    scene.fog.color.setHex(0xfffaf8);
+    obsidianMat.color.setHex(0x271519);
+    bloomPass.strength = 0.26;
+    pMat.uniforms.uColor.value.setHex(0xdc2626);
   } else {
-    auroraUniforms.uLightMode.value = 0.0;
-    scene.background.setHex(0x04060c);
-    scene.fog.color.setHex(0x04060c);
-    envScene.background.setHex(0x060914);
-    envRT.dispose();
-    envRT = pmrem.fromScene(envScene, 0.04);
-    scene.environment = envRT.texture;
-    prismMat.color.setHex(0x334155);
-    bloomPass.strength = 0.52;
-    pMat.uniforms.uColor.value.setHex(0x22d3ee);
+    terrainUniforms.uLightMode.value = 0.0;
+    scene.background.setHex(0x070406);
+    scene.fog.color.setHex(0x070406);
+    obsidianMat.color.setHex(0x160c10);
+    bloomPass.strength = 0.58;
+    pMat.uniforms.uColor.value.setHex(0xf97316);
   }
 }
 
