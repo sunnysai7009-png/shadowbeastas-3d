@@ -423,16 +423,6 @@ for (let i = 0; i < 12; i++) {
   eclipseShards.push(s);
 }
 
-// 3c. Expanding Eclipse Pulse Shockwave Rings
-const pulseRings = [];
-for (let i = 0; i < 2; i++) {
-  const pm = new THREE.MeshBasicMaterial({ color: i === 0 ? 0xfbbf24 : 0x38bdf8, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
-  const pr = new THREE.Mesh(new THREE.RingGeometry(2.35, 2.46, 72), pm);
-  pr.userData = { offset: i * 0.5 };
-  monument.add(pr);
-  pulseRings.push(pr);
-}
-
 // 4. Deepened Volumetric Rim-Light Shafts Behind Eclipse
 const shaftMat = new THREE.ShaderMaterial({
   transparent: true,
@@ -464,8 +454,8 @@ for (let i = 0; i < 5; i++) {
   monument.add(shaft);
 }
 
-// 5. Dynamic Swirling Solar Embers (320 glowing particles)
-const pCount = 320;
+// 5. Sparse Soft-Glow Solar Embers (no harsh square dots)
+const pCount = 200;
 const pPos = new Float32Array(pCount * 3);
 const pPhase = new Float32Array(pCount);
 for (let i = 0; i < pCount; i++) {
@@ -533,39 +523,22 @@ function animate3D() {
   coronaUniforms.uTime.value = t;
   coronaPlane.lookAt(camera.position);
 
-  moonSphere.rotation.y = t * 0.22;
-  monument.position.y = (isMobile() ? 0.45 : 0.1) + Math.sin(t * 1.15) * 0.16;
-  monument.rotation.y += ((normX * 0.28) - monument.rotation.y) * 0.04;
-  monument.rotation.x += ((-normY * 0.14) - monument.rotation.x) * 0.04;
-
-  rimAmber.position.x = 4.5 + Math.cos(t * 0.75) * 4.5;
-  rimAmber.position.y = 1.5 + Math.sin(t * 0.55) * 3.0;
-  rimCyan.position.x = -5.5 + Math.sin(t * 0.65) * 3.5;
-
-  ring1.rotation.x = 0.65 + t * 0.34;
-  ring1.rotation.y = 0.25 + t * 0.24;
-  ring2.rotation.y = 0.75 - t * 0.30;
-  ring2.rotation.z = 0.35 + t * 0.22;
-  ring3.rotation.x = 1.15 - t * 0.18;
-  ring3.rotation.z = 0.15 + t * 0.26;
+  moonSphere.rotation.y = t * 0.14;
+  ring1.rotation.x = 0.65 + t * 0.24;
+  ring1.rotation.y = 0.25 + t * 0.16;
+  ring2.rotation.y = 0.75 - t * 0.2;
+  ring2.rotation.z = 0.35 + t * 0.15;
+  ring3.rotation.x = 1.15 - t * 0.12;
+  ring3.rotation.z = 0.15 + t * 0.18;
 
   eclipseShards.forEach((s) => {
-    const a = s.userData.ang + t * s.userData.spd * 1.35;
+    const a = s.userData.ang + t * s.userData.spd;
     s.position.set(Math.cos(a) * s.userData.rad, Math.sin(a) * s.userData.rad * s.userData.tilt, Math.sin(a) * s.userData.rad * 0.55);
-    s.rotation.y = t * 1.9;
-    s.rotation.x = t * 1.3;
+    s.rotation.y = t * 1.6;
+    s.rotation.x = t * 1.1;
   });
 
-  pulseRings.forEach((pr) => {
-    const phase = (t * 0.38 + pr.userData.offset) % 1.0;
-    const sc = 1.0 + phase * 1.35;
-    pr.scale.set(sc, sc, 1);
-    pr.lookAt(camera.position);
-    pr.material.opacity = (1.0 - phase) * (1.0 - phase) * 0.45;
-  });
-
-  particles.rotation.y = t * 0.045;
-  particles.rotation.z = Math.sin(t * 0.2) * 0.05;
+  particles.rotation.y = t * 0.018;
   camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
   camera.position.y += (0.5 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
   camera.lookAt(monument.position.x * 0.44, -scrollRatio * 1.4, 0);
