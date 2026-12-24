@@ -35,6 +35,7 @@
 html { background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow-x: hidden; transition: background 0.35s ease, color 0.35s ease; }
 body { background: var(--bg); color: var(--text); min-height: 100vh; cursor: none; overflow-x: clip; transition: background 0.35s ease, color 0.35s ease; }
 
+@media (hover: hover) { html, body, a, button, input, select, textarea, .btn, .theme-btn, .tab-btn, .card { cursor: none !important; } }
 @media (hover: none) { body { cursor: auto; } .cursor-sword { display: none !important; } }
 
 /* Standalone Monochrome Crystal-Sword Cursor (no circle, no dot) */
