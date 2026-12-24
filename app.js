@@ -310,7 +310,7 @@ const violetLight = new THREE.PointLight(0xa855f7, 38, 40);
 violetLight.position.set(-5, -3, 3);
 scene.add(hemiLight, keyLight, cyanLight, violetLight);
 
-// 1. Custom GLSL Mouse-Reactive Aurora Wave Backdrop
+// 1. Custom GLSL 3D Vertex-Displaced Aurora Wave Mesh (True 3D Motion)
 const auroraUniforms = {
   uTime: { value: 0 },
   uMouse: { value: new THREE.Vector2(0, 0) },
@@ -319,12 +319,21 @@ const auroraUniforms = {
 const auroraMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
+  side: THREE.DoubleSide,
   uniforms: auroraUniforms,
   vertexShader: `
+    uniform float uTime;
+    uniform vec2 uMouse;
     varying vec2 vUv;
+    varying float vElev;
     void main() {
       vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vec3 pos = position;
+      float waveZ = sin(pos.x * 0.22 + uTime * 0.8 + uMouse.x * 1.5) * 2.2
+                  + cos(pos.y * 0.28 - uTime * 0.6 + uMouse.y) * 1.6;
+      pos.z += waveZ;
+      vElev = waveZ;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
     }
   `,
   fragmentShader: `
@@ -332,6 +341,7 @@ const auroraMat = new THREE.ShaderMaterial({
     uniform vec2 uMouse;
     uniform float uLightMode;
     varying vec2 vUv;
+    varying float vElev;
 
     float wave(vec2 uv, float freq, float spd, float amp) {
       return sin(uv.x * freq + uTime * spd + uMouse.x * 1.4) * amp
@@ -349,12 +359,13 @@ const auroraMat = new THREE.ShaderMaterial({
       vec3 cEmerald = vec3(0.20, 0.83, 0.60);
 
       vec3 col = cCyan * w1 * 0.55 + cViolet * w2 * 0.55 + cEmerald * w3 * 0.45;
-      float alpha = clamp((w1 + w2 + w3) * 0.42, 0.0, 0.78) * mix(1.0, 0.32, uLightMode);
+      col += vec3(0.08, 0.18, 0.32) * smoothstep(-2.0, 3.0, vElev) * 0.25;
+      float alpha = clamp((w1 + w2 + w3) * 0.44, 0.0, 0.82) * mix(1.0, 0.32, uLightMode);
       gl_FragColor = vec4(col, alpha);
     }
   `,
 });
-const auroraPlane = new THREE.Mesh(new THREE.PlaneGeometry(52, 28), auroraMat);
+const auroraPlane = new THREE.Mesh(new THREE.PlaneGeometry(54, 28, 84, 42), auroraMat);
 auroraPlane.position.set(0, 0.5, -14);
 scene.add(auroraPlane);
 
@@ -369,14 +380,14 @@ updateMonumentPlacement();
 scene.add(monument);
 
 const prismMat = new THREE.MeshPhysicalMaterial({
-  color: 0x0f172a,
-  metalness: 0.88,
-  roughness: 0.10,
+  color: 0x334155,
+  metalness: 0.90,
+  roughness: 0.08,
   clearcoat: 1.0,
-  clearcoatRoughness: 0.06,
+  clearcoatRoughness: 0.05,
   iridescence: 1.0,
-  iridescenceIOR: 1.4,
-  envMapIntensity: 1.7,
+  iridescenceIOR: 1.45,
+  envMapIntensity: 1.9,
 });
 const cyanMat = new THREE.MeshPhysicalMaterial({
   color: 0x22d3ee,
@@ -393,13 +404,15 @@ const violetMat = new THREE.MeshPhysicalMaterial({
   emissiveIntensity: 0.5,
 });
 
-const outerPrism = new THREE.Mesh(new THREE.OctahedronGeometry(2.35, 0), prismMat);
-const innerCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 2), cyanMat);
-const ringA = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.045, 20, 120), cyanMat);
-const ringB = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.035, 20, 120), violetMat);
+const outerPrism = new THREE.Mesh(new THREE.TorusKnotGeometry(1.75, 0.44, 300, 64, 2, 3), prismMat);
+const innerCore = new THREE.Mesh(new THREE.SphereGeometry(0.95, 64, 64), cyanMat);
+const ringA = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.045, 24, 160), cyanMat);
+const ringB = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.035, 24, 160), violetMat);
+const ringC = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.025, 24, 160), prismMat);
 ringA.rotation.set(0.65, 0.25, 0);
 ringB.rotation.set(-0.6, 0.8, 0.35);
-monument.add(outerPrism, innerCore, ringA, ringB);
+ringC.rotation.set(1.1, -0.4, 0.2);
+monument.add(outerPrism, innerCore, ringA, ringB, ringC);
 
 // 3. Soft-Glow Aurora Motes
 const pCount = 220;
@@ -473,10 +486,12 @@ function animate3D() {
   outerPrism.rotation.y = t * 0.25;
   outerPrism.rotation.x = Math.sin(t * 0.35) * 0.22;
   innerCore.rotation.y = -t * 0.45;
-  ringA.rotation.x = 0.65 + t * 0.24;
-  ringA.rotation.y = 0.25 + t * 0.16;
-  ringB.rotation.y = 0.8 - t * 0.20;
-  ringB.rotation.z = 0.35 + t * 0.14;
+  ringA.rotation.x = 0.65 + t * 0.28;
+  ringA.rotation.y = 0.25 + t * 0.18;
+  ringB.rotation.y = 0.8 - t * 0.24;
+  ringB.rotation.z = 0.35 + t * 0.16;
+  ringC.rotation.x = 1.1 - t * 0.16;
+  ringC.rotation.z = 0.2 + t * 0.22;
   monument.position.y = (isMobile() ? 0.35 : 0.1) + Math.sin(t * 1.1) * 0.14;
 
   particles.rotation.y = t * 0.02;
@@ -515,7 +530,7 @@ function applyTheme(mode) {
     envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0.04);
     scene.environment = envRT.texture;
-    prismMat.color.setHex(0x0f172a);
+    prismMat.color.setHex(0x334155);
     bloomPass.strength = 0.52;
     pMat.uniforms.uColor.value.setHex(0x22d3ee);
   }
