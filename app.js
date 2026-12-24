@@ -418,19 +418,27 @@ const katanaL = buildKatana(0.58);
 const katanaR = buildKatana(-0.58);
 monument.add(katanaL, katanaR);
 
-// Sleek Precision 3D Orbital Rings Framing Crest (no messy open threads)
+// Flowing 3D Sumi-e Ink & Silver Ribbons (inspired by windswept ponytail & cloak)
 const ribbons = [];
-const ringSpecs = [
-  { rad: 2.85, tube: 0.028, mat: silverMat, rx: 0.72, ry: 0.28, rz: 0.0 },
-  { rad: 3.30, tube: 0.022, mat: crimsonSealMat, rx: -0.58, ry: 0.78, rz: 0.35 },
-  { rad: 3.75, tube: 0.020, mat: inkMat, rx: 1.12, ry: -0.42, rz: 0.18 },
-];
-ringSpecs.forEach((sp) => {
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(sp.rad, sp.tube, 20, 140), sp.mat);
-  ring.rotation.set(sp.rx, sp.ry, sp.rz);
-  monument.add(ring);
-  ribbons.push(ring);
-});
+for (let i = 0; i < 3; i++) {
+  const pts = [];
+  const rad = 2.95 + i * 0.45;
+  for (let s = 0; s <= 40; s++) {
+    const a = (s / 40) * Math.PI * 1.45 + i * 2.1;
+    pts.push(new THREE.Vector3(
+      Math.cos(a) * rad,
+      Math.sin(a * 1.5) * 1.1 + (i - 1) * 0.65,
+      Math.sin(a) * rad * 0.65
+    ));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const rib = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 96, 0.045 - i * 0.008, 12, false),
+    i === 1 ? silverMat : inkMat
+  );
+  monument.add(rib);
+  ribbons.push(rib);
+}
 
 // Orbiting Crimson & Silver Diamond Shards Around Crest
 const crestShards = [];
@@ -534,9 +542,8 @@ function animate3D() {
   katanaR.rotation.z = -0.58 - Math.sin(t * 0.7) * 0.04;
 
   ribbons.forEach((r, idx) => {
-    const dir = idx % 2 === 0 ? 1 : -1;
-    r.rotation.x += 0.003 * dir;
-    r.rotation.y += 0.004 * (idx + 1) * 0.4 * dir;
+    r.rotation.y = t * (0.22 + idx * 0.08) * (idx % 2 === 0 ? 1 : -1);
+    r.rotation.z = Math.sin(t * 0.5 + idx) * 0.18;
   });
 
   crestShards.forEach((s) => {
