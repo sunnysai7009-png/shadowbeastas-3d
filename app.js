@@ -252,19 +252,9 @@ requestAnimationFrame(raf);
 gsap.registerPlugin(ScrollTrigger);
 
 // ============================================================================
-// 3. STANDALONE MONOCHROME CRYSTAL-SWORD CURSOR (no circle/dot)
+// 3. STANDARD POINTER CURSOR (no custom sword/circle/dot)
 // ============================================================================
-const dot = document.getElementById('cursor-dot');
-window.addEventListener('mousemove', (e) => {
-  if (dot) { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; }
-});
-
-function bindCursorTargets() {
-  document.querySelectorAll('a, button, .card, .compare-box, input, select, textarea').forEach((el) => {
-    el.addEventListener('mouseenter', () => dot?.classList.add('active'));
-    el.addEventListener('mouseleave', () => dot?.classList.remove('active'));
-  });
-}
+function bindCursorTargets() {}
 
 // ============================================================================
 // 4. ECLIPSE RIM-LIGHT SHADER STUDIO (3D SOLAR ECLIPSE + GLSL CORONA + BLOOM)
@@ -277,7 +267,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x05070e, 0.022);
+scene.background = new THREE.Color(0x05070e);
+scene.fog = new THREE.FogExp2(0x05070e, 0.020);
 
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
 const isMobile = () => window.innerWidth <= 760;
@@ -422,7 +413,17 @@ ring2.rotation.set(-0.55, 0.75, 0.35);
 ring3.rotation.set(1.15, -0.35, 0.15);
 monument.add(ring1, ring2, ring3);
 
-// 4. Soft Volumetric Rim-Light Shafts Behind Eclipse
+// 3b. 12 Orbiting Obsidian & Gold Diamond Shards
+const eclipseShards = [];
+const shardGeo = new THREE.OctahedronGeometry(0.16, 0);
+for (let i = 0; i < 12; i++) {
+  const s = new THREE.Mesh(shardGeo, i % 2 === 0 ? goldRingMat : cyanRingMat);
+  s.userData = { ang: (i / 12) * Math.PI * 2, rad: 3.55 + (i % 3) * 0.45, spd: 0.25 + (i % 3) * 0.08, tilt: (i % 2 === 0 ? 1 : -1) * 0.4 };
+  monument.add(s);
+  eclipseShards.push(s);
+}
+
+// 4. Deepened Volumetric Rim-Light Shafts Behind Eclipse
 const shaftMat = new THREE.ShaderMaterial({
   transparent: true,
   depthWrite: false,
@@ -440,15 +441,16 @@ const shaftMat = new THREE.ShaderMaterial({
     void main() {
       float edge = sin(vUv.x * 3.14159);
       float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.35, vUv.y);
-      float pulse = 0.7 + 0.3 * sin(uTime * 1.2 + vUv.x * 4.0);
-      gl_FragColor = vec4(uColor, edge * edge * fade * pulse * 0.14);
+      float pulse = 0.72 + 0.28 * sin(uTime * 1.3 + vUv.x * 4.5);
+      vec3 c = mix(uColor, vec3(0.22, 0.74, 0.98), vUv.y * 0.35);
+      gl_FragColor = vec4(c, edge * edge * fade * pulse * 0.19);
     }
   `,
 });
-for (let i = 0; i < 3; i++) {
-  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 16), shaftMat);
-  shaft.position.set(-1.6 + i * 1.6, 1.0, -1.8);
-  shaft.rotation.z = -0.3 + i * 0.3;
+for (let i = 0; i < 5; i++) {
+  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 18), shaftMat);
+  shaft.position.set(-2.4 + i * 1.2, 1.2, -1.9);
+  shaft.rotation.z = -0.42 + i * 0.21;
   monument.add(shaft);
 }
 
@@ -529,6 +531,13 @@ function animate3D() {
   ring3.rotation.x = 1.15 - t * 0.12;
   ring3.rotation.z = 0.15 + t * 0.18;
 
+  eclipseShards.forEach((s) => {
+    const a = s.userData.ang + t * s.userData.spd;
+    s.position.set(Math.cos(a) * s.userData.rad, Math.sin(a) * s.userData.rad * s.userData.tilt, Math.sin(a) * s.userData.rad * 0.55);
+    s.rotation.y = t * 1.6;
+    s.rotation.x = t * 1.1;
+  });
+
   particles.rotation.y = t * 0.018;
   camera.position.x += (normX * 1.3 - camera.position.x) * 0.045;
   camera.position.y += (0.5 + normY * 0.75 - scrollRatio * 2.5 - camera.position.y) * 0.045;
@@ -548,6 +557,7 @@ function applyTheme(mode) {
   });
   if (mode === 'light') {
     coronaUniforms.uLightMode.value = 1.0;
+    scene.background.setHex(0xf8fafc);
     scene.fog.color.setHex(0xf8fafc);
     envScene.background.setHex(0xe2e8f0);
     envRT.dispose();
@@ -558,6 +568,7 @@ function applyTheme(mode) {
     pMat.uniforms.uColor.value.setHex(0xd97706);
   } else {
     coronaUniforms.uLightMode.value = 0.0;
+    scene.background.setHex(0x05070e);
     scene.fog.color.setHex(0x05070e);
     envScene.background.setHex(0x070a14);
     envRT.dispose();
