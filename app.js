@@ -274,18 +274,6 @@ const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerH
 const isMobile = () => window.innerWidth <= 760;
 camera.position.set(0, 4.2, isMobile() ? 20.0 : 16.0);
 
-// Post-Processing Bloom
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.58,
-  0.55,
-  0.68
-);
-composer.addPass(bloomPass);
-composer.addPass(new OutputPass());
-
 // Lighting
 const hemiLight = new THREE.HemisphereLight(0xf97316, 0x14060a, 0.9);
 const keyLight = new THREE.DirectionalLight(0xfef3c7, 2.2);
@@ -336,15 +324,10 @@ const terrainMat = new THREE.ShaderMaterial({
 
     void main() {
       float crest = smoothstep(-2.4, 2.4, vHeight);
-      // Obsidian peaks with glowing molten crimson-amber veins in the valleys
+      // Smooth obsidian peaks with glowing molten crimson-amber valleys (zero jagged contour lines)
       vec3 valleyCol = mix(vec3(0.95, 0.18, 0.08), vec3(0.98, 0.55, 0.12), smoothstep(-2.5, -0.4, vHeight));
-      vec3 peakCol = mix(vec3(0.05, 0.03, 0.05), vec3(0.88, 0.85, 0.86), uLightMode);
-      vec3 col = mix(valleyCol * 1.35, peakCol, smoothstep(0.15, 0.75, crest));
-
-      // Subtle wireframe contour lines along height bands
-      float band = abs(fract(vHeight * 1.6) - 0.5);
-      float line = 1.0 - smoothstep(0.0, 0.06, band);
-      col += vec3(0.98, 0.35, 0.15) * line * 0.28 * (1.0 - uLightMode * 0.6);
+      vec3 peakCol = mix(vec3(0.06, 0.035, 0.055), vec3(0.88, 0.85, 0.86), uLightMode);
+      vec3 col = mix(valleyCol * 1.25, peakCol, smoothstep(0.12, 0.78, crest));
 
       float distFade = 1.0 - smoothstep(16.0, 40.0, length(vWorldPos.xz));
       vec3 bg = mix(vec3(0.027, 0.015, 0.023), vec3(1.0, 0.98, 0.97), uLightMode);
@@ -393,11 +376,11 @@ const obeliskSpecs = [
 obeliskSpecs.forEach((sp, idx) => {
   const g = new THREE.Group();
   g.position.set(sp.x, sp.y, sp.z);
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop, sp.rBot, sp.h, 6), obsidianMat);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop * 1.03, sp.rBot * 1.03, sp.h * 0.16, 6), magmaMat);
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(sp.rTop, 0.75, 6), obsidianMat);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop, sp.rBot, sp.h, 36), obsidianMat);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(sp.rTop * 1.03, sp.rBot * 1.03, sp.h * 0.16, 36), magmaMat);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(sp.rTop, 0.75, 36), obsidianMat);
   cap.position.y = sp.h * 0.5 + 0.375;
-  const baseTip = new THREE.Mesh(new THREE.ConeGeometry(sp.rBot, 0.85, 6), obsidianMat);
+  const baseTip = new THREE.Mesh(new THREE.ConeGeometry(sp.rBot, 0.85, 36), obsidianMat);
   baseTip.rotation.x = Math.PI;
   baseTip.position.y = -sp.h * 0.5 - 0.425;
   g.add(body, core, cap, baseTip);
@@ -465,7 +448,6 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
   updatePlacement();
 });
 
@@ -483,7 +465,7 @@ function animate3D() {
   camera.position.y += (4.2 + normY * 0.8 - scrollRatio * 2.6 - camera.position.y) * 0.045;
   camera.lookAt(monolithGroup.position.x * 0.42, 0.4 - scrollRatio * 1.4, 0);
 
-  composer.render();
+  renderer.render(scene, camera);
   requestAnimationFrame(animate3D);
 }
 animate3D();
@@ -500,14 +482,12 @@ function applyTheme(mode) {
     scene.background.setHex(0xfffaf8);
     scene.fog.color.setHex(0xfffaf8);
     obsidianMat.color.setHex(0x271519);
-    bloomPass.strength = 0.26;
     pMat.uniforms.uColor.value.setHex(0xdc2626);
   } else {
     terrainUniforms.uLightMode.value = 0.0;
     scene.background.setHex(0x070406);
     scene.fog.color.setHex(0x070406);
     obsidianMat.color.setHex(0x160c10);
-    bloomPass.strength = 0.58;
     pMat.uniforms.uColor.value.setHex(0xf97316);
   }
 }
