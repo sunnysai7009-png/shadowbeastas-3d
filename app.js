@@ -605,13 +605,13 @@ if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
 // 5. BEFORE/AFTER MULTI-SHADER COMPARISON SLIDER
 // ============================================================================
 const SHADER_PRESETS = {
-  eclipse:       { label: 'Eclipse',       badge: 'ECLIPSE SHADERS',       filter: 'contrast(1.04) saturate(1.06)',                           tint: 'transparent', opacity: 0 },
-  bsl:           { label: 'BSL',           badge: 'BSL SHADERS',           filter: 'brightness(1.08) contrast(0.98) saturate(1.16) sepia(0.14)', tint: 'rgba(251, 191, 36, 0.35)', opacity: 0.7 },
-  complementary: { label: 'Complementary', badge: 'COMPLEMENTARY REIMAGINED', filter: 'brightness(1.05) contrast(1.08) saturate(1.22)',         tint: 'rgba(56, 189, 248, 0.24)', opacity: 0.55 },
-  bliss:         { label: 'Bliss',         badge: 'BLISS SHADERS',         filter: 'brightness(1.04) contrast(0.95) saturate(1.12) hue-rotate(-8deg)', tint: 'rgba(244, 114, 182, 0.28)', opacity: 0.6 },
-  dercode:       { label: 'Dercode 1.8b3', badge: 'DERCODE 1.8B3',         filter: 'brightness(0.94) contrast(1.18) saturate(1.18)',          tint: 'rgba(139, 92, 246, 0.32)', opacity: 0.65 },
-  solas:         { label: 'Solas',         badge: 'SOLAS SHADERS',         filter: 'brightness(1.06) contrast(1.06) saturate(1.28) sepia(0.08)', tint: 'rgba(249, 115, 22, 0.30)', opacity: 0.6 },
-  photon:        { label: 'Photon',        badge: 'PHOTON SHADERS',        filter: 'brightness(1.03) contrast(1.10) saturate(1.08) hue-rotate(8deg)', tint: 'rgba(34, 211, 238, 0.28)', opacity: 0.6 },
+  eclipse:       { label: 'Eclipse',       badge: 'ECLIPSE SHADERS',          img: './assets/shaders/eclipse.jpg' },
+  bsl:           { label: 'BSL',           badge: 'BSL SHADERS',              img: './assets/shaders/bsl.jpg' },
+  complementary: { label: 'Complementary', badge: 'COMPLEMENTARY REIMAGINED', img: './assets/shaders/complementary.jpg' },
+  bliss:         { label: 'Bliss',         badge: 'BLISS SHADERS',            img: './assets/shaders/bliss.jpg' },
+  dercode:       { label: 'Dercode 1.8b3', badge: 'DERCODE 1.8B3',            img: './assets/shaders/dercode.jpg' },
+  solas:         { label: 'Solas',         badge: 'SOLAS SHADERS',            img: './assets/shaders/solas.jpg' },
+  photon:        { label: 'Photon',        badge: 'PHOTON SHADERS',           img: './assets/shaders/photon.jpg' },
 };
 
 const cBox = document.getElementById('compare-box');
@@ -642,8 +642,8 @@ document.querySelectorAll('#shader-compare-tabs .tab-btn').forEach((btn) => {
     const p = SHADER_PRESETS[btn.dataset.shader] || SHADER_PRESETS.eclipse;
     if (cTitle) cTitle.textContent = `Vanilla vs. ${p.label}`;
     if (cRightBadge) cRightBadge.textContent = p.badge;
-    if (cShaderImg) cShaderImg.style.filter = p.filter;
-    if (cTint) { cTint.style.background = p.tint; cTint.style.opacity = p.opacity; }
+    if (cShaderImg) { cShaderImg.src = p.img; cShaderImg.style.filter = 'none'; }
+    if (cTint) { cTint.style.opacity = 0; }
   });
 });
 
@@ -694,20 +694,21 @@ function renderVault() {
     const mediaHtml = it.img
       ? `<img src="${it.img}" alt="${it.title}" loading="lazy" />`
       : it.type === 'shader'
-        ? `<img src="./assets/compare_eclipse.jpg" alt="${it.title}" loading="lazy" style="filter:${preset.filter}" />`
+        ? `<img src="${preset.img}" alt="${it.title}" loading="lazy" />`
         : `<div class="shader-banner" style="background:${it.grad}">${it.title}</div>`;
-    const cardPreviewSrc = it.img || (it.type === 'shader' ? './assets/compare_eclipse.jpg' : null);
-    const cardVanillaSrc = it.img || './assets/compare_vanilla.jpg';
+    const cardPreviewSrc = it.img || (it.type === 'shader' ? preset.img : null);
+    const cardVanillaSrc = './assets/shaders/vanilla.jpg';
     const cardSlotsHtml = cardPreviewSrc
       ? `<div class="card-slots">
           <button class="card-slot-btn" type="button" data-slug="${slug}" data-slot="vanilla" title="Vanilla 26.3">
-            <img src="${cardVanillaSrc}" alt="Vanilla" loading="lazy" style="filter:saturate(0.55) contrast(0.84) brightness(0.92)" />
+            <img src="${cardVanillaSrc}" alt="Vanilla" loading="lazy" />
             <span>VANILLA</span>
           </button>` +
           ['eclipse', 'bsl', 'bliss', 'solas'].map((k, idx) => {
             const p = SHADER_PRESETS[k];
+            const slotImg = it.type === 'map' && idx === 0 ? it.img : p.img;
             return `<button class="card-slot-btn${idx === 0 ? ' active' : ''}" type="button" data-slug="${slug}" data-slot="${k}" title="${p.badge}">
-              <img src="${cardPreviewSrc}" alt="${p.label}" loading="lazy" style="filter:${p.filter}" />
+              <img src="${slotImg}" alt="${p.label}" loading="lazy" />
               <span>${p.label.toUpperCase()}</span>
             </button>`;
           }).join('') +
@@ -759,12 +760,12 @@ function renderVault() {
       slotBtn.classList.add('active');
       const key = slotBtn.dataset.slot;
       if (key === 'vanilla') {
-        cardImg.src = item.img || './assets/compare_vanilla.jpg';
-        cardImg.style.filter = 'saturate(0.55) contrast(0.84) brightness(0.92)';
+        cardImg.src = './assets/shaders/vanilla.jpg';
+        cardImg.style.filter = 'none';
       } else {
         const p = SHADER_PRESETS[key];
-        cardImg.src = item.img || './assets/compare_eclipse.jpg';
-        cardImg.style.filter = p.filter;
+        cardImg.src = (item.type === 'map' && key === 'eclipse' && item.img) ? item.img : p.img;
+        cardImg.style.filter = 'none';
       }
     });
   });
@@ -795,8 +796,10 @@ function openVaultModal(it) {
   const dlCount = liveDownloads[slug] || 0;
   const mediaWrap = document.getElementById('vm-media');
 
-  const previewSrc = it.img || (it.type === 'shader' ? './assets/compare_eclipse.jpg' : null);
-  const vanillaSrc = it.img ? it.img : './assets/compare_vanilla.jpg';
+  const presetKey = Object.keys(SHADER_PRESETS).find((k) => slug.includes(k)) || 'eclipse';
+  const defaultPreset = SHADER_PRESETS[presetKey];
+  const previewSrc = it.img || (it.type === 'shader' ? defaultPreset.img : null);
+  const vanillaSrc = './assets/shaders/vanilla.jpg';
 
   if (previewSrc) {
     mediaWrap.innerHTML = `
@@ -842,14 +845,15 @@ function openVaultModal(it) {
     const slotKeys = ['eclipse', 'bsl', 'complementary', 'bliss', 'dercode', 'solas', 'photon'];
     slotsWrap.innerHTML = `
       <button class="vm-slot" type="button" data-slot="vanilla" title="Vanilla 26.3">
-        <img src="${vanillaSrc}" alt="Vanilla" style="filter:saturate(0.55) contrast(0.84) brightness(0.92)" />
+        <img src="${vanillaSrc}" alt="Vanilla" />
         <span>VANILLA</span>
       </button>` +
       slotKeys.map((k, idx) => {
         const p = SHADER_PRESETS[k];
+        const slotImg = (it.type === 'map' && k === 'eclipse' && it.img) ? it.img : p.img;
         return `
-        <button class="vm-slot${idx === 0 ? ' active' : ''}" type="button" data-slot="${k}" title="${p.badge}">
-          <img src="${previewSrc}" alt="${p.label}" style="filter:${p.filter}" />
+        <button class="vm-slot${k === presetKey ? ' active' : ''}" type="button" data-slot="${k}" title="${p.badge}">
+          <img src="${slotImg}" alt="${p.label}" />
           <span>${p.label.toUpperCase()}</span>
         </button>`;
       }).join('');
@@ -863,13 +867,13 @@ function openVaultModal(it) {
         const tint = document.getElementById('vm-tint');
         const badge = document.getElementById('vm-right-badge');
         if (key === 'vanilla') {
-          if (img) { img.src = vanillaSrc; img.style.filter = 'saturate(0.55) contrast(0.84) brightness(0.92)'; }
+          if (img) { img.src = vanillaSrc; img.style.filter = 'none'; }
           if (tint) tint.style.opacity = 0;
           if (badge) badge.textContent = 'VANILLA 26.3';
         } else {
           const p = SHADER_PRESETS[key];
-          if (img) { img.src = previewSrc; img.style.filter = p.filter; }
-          if (tint) { tint.style.background = p.tint; tint.style.opacity = p.opacity; }
+          if (img) { img.src = (it.type === 'map' && key === 'eclipse' && it.img) ? it.img : p.img; img.style.filter = 'none'; }
+          if (tint) tint.style.opacity = 0;
           if (badge) badge.textContent = p.badge;
         }
       });
