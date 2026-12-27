@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW BEAST // Manual Vault Upload Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=33" />
+  <style>
+    body { cursor: auto; background: #070709; color: #fafafa; }
+    .admin-wrap { max-width: 1220px; margin: 0 auto; padding: 110px clamp(16px, 4vw, 48px) 80px; }
+    .admin-grid { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 28px; align-items: start; }
+    @media (max-width: 960px) { .admin-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; backdrop-filter: blur(16px);
+    }
+    .panel h2 { font-family: var(--font-display); font-size: 1.45rem; margin-bottom: 6px; }
+    .panel p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(9, 9, 12, 0.78); color: var(--text); font-family: var(--font-sans); font-size: 0.92rem; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #ef4444; }
+    .drop-box {
+      border: 1.5px dashed var(--border-bright); border-radius: 12px; padding: 14px 16px;
+      background: rgba(255,255,255,0.03); display: flex; flex-direction: column; gap: 6px;
+    }
+    .drop-box input[type="file"] { padding: 6px 0; border: none; background: transparent; font-size: 0.84rem; }
+    .shader-slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    @media (max-width: 600px) { .shader-slots-grid { grid-template-columns: 1fr; } }
+    .slot-upload {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(9, 9, 12, 0.65);
+    }
+    .slot-upload label { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: #e4e4e7; margin-bottom: 4px; }
+    .slot-upload input { font-size: 0.75rem; width: 100%; }
+    .pin-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px; }
+    .pin-bar input { max-width: 240px; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: var(--font-mono); }
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: rgba(9, 9, 12, 0.6); margin-bottom: 10px;
+    }
+    .list-item strong { display: block; font-size: 0.96rem; }
+    .list-item span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 7px 12px; font-size: 0.75rem; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+    .status-msg { margin-top: 12px; font-family: var(--font-mono); font-size: 0.82rem; color: #a1a1aa; }
+    .status-msg.ok { color: #4ade80; }
+    .status-msg.err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a href="/" class="brand">
+      <span class="brand-orb"></span>
+      <span>SHADOW BEAST // ADMIN</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/">← BACK TO LIVE SITE</a>
+      <a href="/#vault">VIEW VAULT</a>
+    </nav>
+    <div class="nav-actions">
+      <span class="card-pill" id="lock-badge" style="position:static">LOCKED</span>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <div class="pin-bar">
+      <input type="password" id="admin-pin" placeholder="Enter Private Admin PIN" />
+      <button class="btn btn-primary" id="unlock-btn" type="button">UNLOCK STUDIO</button>
+      <span id="pin-status" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--muted)">Private creator portal. Enter your PIN to access.</span>
+    </div>
+
+    <div class="admin-grid" id="admin-content" style="display:none;">
+      <!-- Upload & Details Entry Form -->
+      <section class="panel">
+        <h2>Publish New World, Schematic, Shader or Pack</h2>
+        <p class="sub">Enter the details and attach your preview photo + `.zip` or `.schem` file. It appears immediately in the Download Vault on your website.</p>
+
+        <form id="upload-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="f-type">Category</label>
+              <select id="f-type" required>
+                <option value="map">Minecraft 26.3 Map (.zip)</option>
+                <option value="schematic">WorldEdit Schematic (.schem)</option>
+                <option value="shader">Shaderpack</option>
+                <option value="pack">Texture Pack</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-badge">Card Badge</label>
+              <input id="f-badge" type="text" placeholder="e.g. 26.3 TUNNEL · .SCHEM" value="26.3 CUSTOM" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-title">Title</label>
+              <input id="f-title" type="text" placeholder="e.g. Crystal Sakura Tunnel" required />
+            </div>
+            <div class="field">
+              <label for="f-meta">Meta Specs</label>
+              <input id="f-meta" type="text" placeholder="e.g. 80x24x144 · Sunset (11850)" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-desc">Description</label>
+            <textarea id="f-desc" rows="3" placeholder="Describe the build, shader, or installation notes..." required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-cmd">Optional /tp or WorldEdit Command</label>
+              <input id="f-cmd" type="text" placeholder="/tp @s -1.0 64.0 1.0 -2.0 -2.0" />
+            </div>
+            <div class="field">
+              <label for="f-url">External Download URL (if not uploading file)</label>
+              <input id="f-url" type="url" placeholder="https://modrinth.com/..." />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="drop-box">
+              <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted)">MAIN PREVIEW PHOTO (.PNG / .JPG)</label>
+              <input id="f-img" type="file" accept="image/*" />
+            </div>
+            <div class="drop-box">
+              <label style="font-family:var(--font-mono);font-size:0.72rem;color:var(--muted)">DOWNLOAD FILE (.ZIP / .SCHEM)</label>
+              <input id="f-file" type="file" accept=".zip,.schem,.litematic,.rar" />
+            </div>
+          </div>
+
+          <details style="margin: 14px 0 18px;">
+            <summary style="cursor:pointer;font-family:var(--font-mono);font-size:0.76rem;color:#e4e4e7;">+ Optional: Upload Separate Per-Shader Photos (Vanilla, Eclipse, BSL, Bliss, etc.)</summary>
+            <div class="shader-slots-grid">
+              <div class="slot-upload"><label>VANILLA</label><input type="file" accept="image/*" data-shader-slot="vanilla" /></div>
+              <div class="slot-upload"><label>ECLIPSE</label><input type="file" accept="image/*" data-shader-slot="eclipse" /></div>
+              <div class="slot-upload"><label>BSL</label><input type="file" accept="image/*" data-shader-slot="bsl" /></div>
+              <div class="slot-upload"><label>COMPLEMENTARY</label><input type="file" accept="image/*" data-shader-slot="complementary" /></div>
+              <div class="slot-upload"><label>BLISS</label><input type="file" accept="image/*" data-shader-slot="bliss" /></div>
+              <div class="slot-upload"><label>DERCODE 1.8B3</label><input type="file" accept="image/*" data-shader-slot="dercode" /></div>
+              <div class="slot-upload"><label>SOLAS</label><input type="file" accept="image/*" data-shader-slot="solas" /></div>
+              <div class="slot-upload"><label>PHOTON</label><input type="file" accept="image/*" data-shader-slot="photon" /></div>
+            </div>
+          </details>
+
+          <button class="btn btn-primary" id="publish-btn" type="submit" style="width:100%;justify-content:center;padding:13px 20px;">
+            PUBLISH TO LIVE WEBSITE ↑
+          </button>
+          <div class="status-msg" id="upload-status"></div>
+        </form>
+      </section>
+
+      <!-- Live Published Custom Items + Follower Requests -->
+      <section style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel">
+          <h2>Published Custom Items</h2>
+          <p class="sub">Items added manually through this studio.</p>
+          <div id="custom-list"><span style="color:var(--muted);font-size:0.88rem">Loading...</span></div>
+        </div>
+
+        <div class="panel">
+          <h2>Follower Requests</h2>
+          <p class="sub">Recent map &amp; shader requests submitted on your site.</p>
+          <div id="requests-list"><span style="color:var(--muted);font-size:0.88rem">Loading...</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const pinInput = document.getElementById('admin-pin');
+    const lockBadge = document.getElementById('lock-badge');
+    const pinStatus = document.getElementById('pin-status');
+    const adminContent = document.getElementById('admin-content');
+    const savedPin = sessionStorage.getItem('sb_admin_pin') || '';
+    if (savedPin) { pinInput.value = savedPin; verifyPin(savedPin, true); }
+
+    async function verifyPin(pin, silent = false) {
+      const res = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
+        body: JSON.stringify({ pin }),
+      });
+      if (res.ok) {
+        sessionStorage.setItem('sb_admin_pin', pin);
+        lockBadge.textContent = 'UNLOCKED';
+        lockBadge.style.borderColor = '#22c55e';
+        pinStatus.textContent = 'Studio unlocked. Ready to publish.';
+        pinStatus.style.color = '#4ade80';
+        adminContent.style.display = 'grid';
+        refreshLists();
+        return true;
+      }
+      if (!silent) {
+        lockBadge.textContent = 'LOCKED';
+        adminContent.style.display = 'none';
+        pinStatus.textContent = 'Access denied. Invalid Admin PIN.';
+        pinStatus.style.color = '#f87171';
+      }
+      return false;
+    }
+
+    document.getElementById('unlock-btn').addEventListener('click', () => verifyPin(pinInput.value.trim()));
+
+    function readAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function refreshLists() {
+      try {
+        const [itemsRes, reqRes] = await Promise.all([fetch('/api/custom-items'), fetch('/api/requests')]);
+        const itemsData = await itemsRes.json();
+        const reqData = await reqRes.json();
+
+        const listEl = document.getElementById('custom-list');
+        if (!itemsData.items || !itemsData.items.length) {
+          listEl.innerHTML = '<span style="color:var(--muted);font-size:0.86rem">No custom items published yet.</span>';
+        } else {
+          listEl.innerHTML = itemsData.items.map((it) => `
+            <div class="list-item">
+              <div>
+                <strong>${it.title}</strong>
+                <span>${it.type.toUpperCase()} · ${it.badge}</span>
+              </div>
+              <button class="btn btn-danger" type="button" data-del="${it.id}">DELETE</button>
+            </div>`).join('');
+          listEl.querySelectorAll('[data-del]').forEach((b) => {
+            b.addEventListener('click', async () => {
+              const pin = sessionStorage.getItem('sb_admin_pin') || pinInput.value.trim();
+              const r = await fetch(`/api/admin/items/${b.dataset.del}`, {
+                method: 'DELETE',
+                headers: { 'x-admin-pin': pin },
+              });
+              if (r.ok) refreshLists();
+              else alert('Unlock with valid Admin PIN first.');
+            });
+          });
+        }
+
+        const reqEl = document.getElementById('requests-list');
+        if (!reqData.requests || !reqData.requests.length) {
+          reqEl.innerHTML = '<span style="color:var(--muted);font-size:0.86rem">No follower requests yet.</span>';
+        } else {
+          reqEl.innerHTML = reqData.requests.slice(0, 8).map((r) => `
+            <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:4px;">
+              <strong>${r.handle} · ${r.kind}</strong>
+              <span style="color:var(--text);font-family:var(--font-sans);font-size:0.84rem">${r.idea}</span>
+            </div>`).join('');
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('upload-status');
+      const btn = document.getElementById('publish-btn');
+      const pin = sessionStorage.getItem('sb_admin_pin') || pinInput.value.trim();
+      if (!pin) { status.className = 'status-msg err'; status.textContent = 'Enter & unlock Admin PIN first.'; return; }
+
+      btn.disabled = true;
+      status.className = 'status-msg';
+      status.textContent = 'Uploading files and publishing to website...';
+
+      try {
+        const payload = {
+          type: document.getElementById('f-type').value,
+          badge: document.getElementById('f-badge').value.trim(),
+          title: document.getElementById('f-title').value.trim(),
+          meta: document.getElementById('f-meta').value.trim(),
+          desc: document.getElementById('f-desc').value.trim(),
+          cmd: document.getElementById('f-cmd').value.trim(),
+          externalUrl: document.getElementById('f-url').value.trim(),
+        };
+
+        const imgFile = document.getElementById('f-img').files[0];
+        if (imgFile) {
+          payload.imageName = imgFile.name;
+          payload.imageDataUrl = await readAsDataUrl(imgFile);
+        }
+        const dlFile = document.getElementById('f-file').files[0];
+        if (dlFile) {
+          payload.fileName = dlFile.name;
+          payload.fileDataUrl = await readAsDataUrl(dlFile);
+        }
+
+        const shaderPhotos = {};
+        for (const inp of document.querySelectorAll('[data-shader-slot]')) {
+          if (inp.files[0]) {
+            shaderPhotos[inp.dataset.shaderSlot] = {
+              name: inp.files[0].name,
+              dataUrl: await readAsDataUrl(inp.files[0]),
+            };
+          }
+        }
+        if (Object.keys(shaderPhotos).length) payload.shaderPhotos = shaderPhotos;
+
+        const res = await fetch('/api/admin/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (res.ok && out.ok) {
+          status.className = 'status-msg ok';
+          status.innerHTML = `Published <strong>${out.item.title}</strong>! <a href="/#vault" style="color:#fff;text-decoration:underline;margin-left:6px;">View in Vault →</a>`;
+          document.getElementById('upload-form').reset();
+          refreshLists();
+        } else {
+          status.className = 'status-msg err';
+          status.textContent = out.error || 'Publish failed.';
+        }
+      } catch (err) {
+        status.className = 'status-msg err';
+        status.textContent = 'Upload error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

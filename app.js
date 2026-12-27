@@ -664,12 +664,27 @@ function showToast(msg) {
 
 async function loadStats() {
   try {
-    const res = await fetch('/api/stats?visit=1');
-    if (!res.ok) return;
-    const data = await res.json();
-    liveDownloads = data.downloads || {};
-    const statEl = document.getElementById('stat-downloads');
-    if (statEl) statEl.textContent = String(data.totalDownloads || 0).padStart(2, '0');
+    const [statsRes, customRes] = await Promise.all([
+      fetch('/api/stats?visit=1'),
+      fetch('/api/custom-items').catch(() => null),
+    ]);
+    if (customRes && customRes.ok) {
+      const customData = await customRes.json();
+      if (Array.isArray(customData.items)) {
+        for (let i = customData.items.length - 1; i >= 0; i--) {
+          const ci = customData.items[i];
+          if (!VAULT_ITEMS.some((x) => (x.id || itemSlug(x)) === ci.id)) {
+            VAULT_ITEMS.unshift(ci);
+          }
+        }
+      }
+    }
+    if (statsRes.ok) {
+      const data = await statsRes.json();
+      liveDownloads = data.downloads || {};
+      const statEl = document.getElementById('stat-downloads');
+      if (statEl) statEl.textContent = String(data.totalDownloads || 0).padStart(2, '0');
+    }
     renderVault();
   } catch (_) {}
 }
@@ -680,7 +695,7 @@ function itemSlug(it) {
 
 function renderVault() {
   const filtered = VAULT_ITEMS.filter((item) => {
-    const okTab = activeFilter === 'all' || item.type === activeFilter;
+    const okTab = activeFilter === 'all' || item.type === activeFilter || (activeFilter === 'map' && item.type === 'schematic');
     const q = searchQuery.trim().toLowerCase();
     const okSearch = !q || (item.title + ' ' + item.desc + ' ' + item.meta).toLowerCase().includes(q);
     return okTab && okSearch;
@@ -698,15 +713,16 @@ function renderVault() {
         : `<div class="shader-banner" style="background:${it.grad}">${it.title}</div>`;
     const cardPreviewSrc = it.img || (it.type === 'shader' ? preset.img : null);
     const cardVanillaSrc = './assets/shaders/vanilla.jpg';
+    const customMapPhoto = (k) => (it.shaderPhotos && it.shaderPhotos[k]) || null;
     const cardSlotsHtml = cardPreviewSrc
       ? `<div class="card-slots">
           <button class="card-slot-btn" type="button" data-slug="${slug}" data-slot="vanilla" title="Vanilla 26.3">
-            <img src="${cardVanillaSrc}" alt="Vanilla" loading="lazy" />
+            <img src="${customMapPhoto('vanilla') || cardVanillaSrc}" alt="Vanilla" loading="lazy" />
             <span>VANILLA</span>
           </button>` +
           ['eclipse', 'bsl', 'bliss', 'solas'].map((k, idx) => {
             const p = SHADER_PRESETS[k];
-            const slotImg = it.type === 'map' && idx === 0 ? it.img : p.img;
+            const slotImg = customMapPhoto(k) || (it.type === 'map' && idx === 0 ? it.img : p.img);
             return `<button class="card-slot-btn${idx === 0 ? ' active' : ''}" type="button" data-slug="${slug}" data-slot="${k}" title="${p.badge}">
               <img src="${slotImg}" alt="${p.label}" loading="lazy" />
               <span>${p.label.toUpperCase()}</span>
@@ -727,8 +743,8 @@ function renderVault() {
         ${cardSlotsHtml}
         <div class="card-actions">
           <button class="btn open-detail-btn" type="button" data-slug="${slug}">VIEW DETAILS</button>
-          <a class="btn btn-primary dl-track-btn" data-slug="${slug}" data-type="${it.type}" href="${it.url}" ${it.type === 'map' ? 'download' : 'target="_blank" rel="noopener"'}>
-            ${it.type === 'map' ? 'DOWNLOAD .ZIP ↓' : 'GET LINK ↗'}
+          <a class="btn btn-primary dl-track-btn" data-slug="${slug}" data-type="${it.type}" href="${it.url}" ${(it.type === 'map' || it.type === 'schematic' || String(it.url).startsWith('/api/download/')) ? 'download' : 'target="_blank" rel="noopener"'}>
+            ${it.type === 'schematic' ? 'DOWNLOAD .SCHEM ↓' : (it.type === 'map' || String(it.url).startsWith('/api/download/') ? 'DOWNLOAD .ZIP ↓' : 'GET LINK ↗')}
           </a>
         </div>
       </div>
@@ -760,11 +776,11 @@ function renderVault() {
       slotBtn.classList.add('active');
       const key = slotBtn.dataset.slot;
       if (key === 'vanilla') {
-        cardImg.src = './assets/shaders/vanilla.jpg';
+        cardImg.src = (item.shaderPhotos && item.shaderPhotos.vanilla) || './assets/shaders/vanilla.jpg';
         cardImg.style.filter = 'none';
       } else {
         const p = SHADER_PRESETS[key];
-        cardImg.src = (item.type === 'map' && key === 'eclipse' && item.img) ? item.img : p.img;
+        cardImg.src = (item.shaderPhotos && item.shaderPhotos[key]) || ((item.type === 'map' && key === 'eclipse' && item.img) ? item.img : p.img);
         cardImg.style.filter = 'none';
       }
     });
